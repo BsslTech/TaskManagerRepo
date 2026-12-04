@@ -23,10 +23,15 @@ namespace BSSLTaskManagement.Pages.Menu
         // Powers the Subsystem dropdown on page load
         public List<SelectListItem> SubsystemList { get; set; } = [];
 
+        // Client/Subsystem/Module + sub-menu checkbox rows post straight into this
+        // via standard model binding — Save is a plain <form method="post">, no JS/fetch.
+        [BindProperty]
+        public SubMenubyEntitySetupVM AllocationForm { get; set; } = new();
+
         // ─── PAGE LOAD ───────────────────────────────────────────────────────────
 
         // Runs on first GET — Client and Subsystem load up-front.
-        // Modules load via AJAX once a Subsystem is picked.
+        // Modules and the sub-menu table load via read-only AJAX GETs as the user picks.
         public async Task OnGetAsync()
         {
             await LoadClientsAsync();
@@ -60,7 +65,7 @@ namespace BSSLTaskManagement.Pages.Menu
 
         // ─── AJAX — CASCADE: Subsystem → Modules ─────────────────────────────────
 
-        // Called by JS when user selects a Subsystem
+        // Called by JS when user selects a Subsystem. Read-only — no save concerns here.
         // URL pattern: ?handler=ModulesBySubsystem&subsystemCode=X
         public async Task<IActionResult> OnGetModulesBySubsystemAsync(string subsystemCode)
         {
@@ -80,7 +85,7 @@ namespace BSSLTaskManagement.Pages.Menu
 
         // ─── AJAX — SUB-MENU LIST FOR THE SELECTED CLIENT/SUBSYSTEM/MODULE ───────
 
-        // Called by JS once Client, Subsystem and Module are all selected
+        // Called by JS once Client, Subsystem and Module are all selected. Read-only.
         // URL pattern: ?handler=SubMenus&subsystemCode=X&moduleId=2&clientCode=Y
         public async Task<IActionResult> OnGetSubMenusAsync(string subsystemCode, int moduleId, string clientCode)
         {
@@ -98,17 +103,22 @@ namespace BSSLTaskManagement.Pages.Menu
             return new JsonResult(result);
         }
 
-        // ─── AJAX — SAVE ALLOCATIONS ──────────────────────────────────────────────
+        // ─── POST — SAVE ──────────────────────────────────────────────────────────
 
-        public async Task<IActionResult> OnPostSaveAsync([FromBody] SubMenubyEntitySetupVM payload)
+        // Plain form submit. AllocationForm is populated by the model binder straight
+        // from the posted form fields (client/subsystem selects, the hidden module
+        // code field, and the SubMenus[i].SubMenuId / SubMenus[i].IsActive rows) —
+        // no JS, no fetch, no manual JSON parsing.
+        public async Task<IActionResult> OnPostAsync()
         {
-            var result = await _mainMenuServices.SaveClientFormsAllocation(payload);
+            var result = await _mainMenuServices.SaveClientFormsAllocation(AllocationForm);
 
-            return new JsonResult(new
-            {
-                status = result.Status,
-                statusDescription = result.StatusDescription
-            });
+            if (result.Status == "Success")
+                TempData["Success"] = result.StatusDescription;
+            else
+                TempData["Error"] = result.StatusDescription;
+
+            return RedirectToPage();
         }
     }
 }

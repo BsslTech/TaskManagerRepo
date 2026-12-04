@@ -52,7 +52,6 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthorization();
-
 builder.Services.AddControllers();
 builder.Services.AddScoped<ISystemSerivces, SystemSerivces>();
 builder.Services.AddScoped<IMainMenuSetupServices, MainMenuSetupServices>();
