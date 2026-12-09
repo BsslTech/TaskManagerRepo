@@ -1,0 +1,106 @@
+@page
+@model BSSLTaskManagement.Pages.Menu.SystemDropdownSetup
+
+@{
+    ViewData["Title"] = "System Dropdown Setup";
+}
+
+<form method="post" enctype="multipart/form-data" asp-antiforgery="true">
+	<main class="app-main">
+		<input id="status" type="hidden" />
+        <input id="statusDescription" type="hidden" />
+        <!--begin::App Content Header-->
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">System Defined Dropdown Setup</h3>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">System Dropdown Setup</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+		<div class="app-content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- Add/Edit Card -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-sm-6">
+                                        <label for="selectSysDrpdwnMenu" class="form-label">System Menu</label>
+                                        <input type="hidden" id="menuId" />
+                                        <select class="form-control form-select border-primary"
+                                        id="selectSysDrpdwnMenu"
+                                        onchange="SystemDropdownMenuChange()">
+                                            <option value="">--Select System Menu--</option>
+                                            @foreach (var item in Model.SystemDropdownMenuList){
+                                                <option value="@item.Id">@item.Description</option>
+                                            }
+                                        </select>
+                                    </div>
+
+									<div class="col-sm-6">
+                                        <label for="selectSysDrpdwnSubMenu" class="form-label">System Sub Menu</label>
+                                        <select class="form-control form-select border-primary"
+                                        onchange="SystemDropdownSubMenuChange()"
+                                        id="selectSysDrpdwnSubMenu">
+                                            <option value="">--Select System Sub-Menu--</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div id="systemDropdownTableContainer" style="display:none">
+                                    <table
+                                    style="width:100%"
+                                    class="table table-bordered display nowrap table-striped"
+                                    id="systemDropdownSubMenuTab"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">S/N</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;" class="req">Dropdown Code</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;" class="req">Dropdown Name</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Description</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;" class="req">Order Number</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Related to</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Action</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody
+                                        id="systemDropdownSubMenuTableBody">
+                                        </tbody>
+                                    </table>
+
+                                    <!-- Buttons -->
+                                    <div class="mt-3 mb-3">
+                                        <button type="button" class="btn btn-success"
+                                            onclick="SubmitDropdownSubMenu()"
+                                            id="">Submit</button>
+                                        <button type="button"
+                                        onclick="AddDropdownSubMenuRow()"
+                                        id="addDropdownSubMenuRowBtn"
+                                        class="btn btn-primary">Add New Row</button>
+                                        <a href="" class="btn btn-danger">Cancel</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+	</main>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/systemDropdownModule.js" asp-append-version="true"></script>
+}
