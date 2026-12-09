@@ -37,23 +37,43 @@
                                     <div class="col-sm-6">
                                         <label for="selectSysDrpdwnMenu" class="form-label">System Menu</label>
                                         <input type="hidden" id="menuId" />
-                                        <select class="form-control form-select border-primary"
-                                        id="selectSysDrpdwnMenu"
-                                        onchange="SystemDropdownMenuChange()">
-                                            <option value="">--Select System Menu--</option>
-                                            @foreach (var item in Model.SystemDropdownMenuList){
-                                                <option value="@item.Id">@item.Description</option>
-                                            }
-                                        </select>
+                                        <div class="input-group">
+                                            <select class="form-control form-select border-primary"
+                                            id="selectSysDrpdwnMenu"
+                                            onchange="SystemDropdownMenuChange()">
+                                                <option value="">--Select System Menu--</option>
+                                                @foreach (var item in Model.SystemDropdownMenuList){
+                                                    <option value="@item.Id">@item.Description</option>
+                                                }
+                                            </select>
+                                            <button class="btn btn-outline-primary"
+                                                    type="button"
+                                                    onclick="SearchSystemMenu()"
+                                                    title="Search System Menu">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
                                     </div>
 
 									<div class="col-sm-6">
                                         <label for="selectSysDrpdwnSubMenu" class="form-label">System Sub Menu</label>
-                                        <select class="form-control form-select border-primary"
-                                        onchange="SystemDropdownSubMenuChange()"
-                                        id="selectSysDrpdwnSubMenu">
-                                            <option value="">--Select System Sub-Menu--</option>
-                                        </select>
+                                        <input type="hidden" id="subMenuId" />
+                                        <div class="input-group">
+                                            <select class="form-control form-select border-primary"
+                                            disabled
+                                            onchange="SystemDropdownSubMenuChange()"
+                                            id="selectSysDrpdwnSubMenu">
+                                                <option value="">--Select System Sub-Menu--</option>
+                                            </select>
+                                            <button class="btn btn-outline-primary"
+                                            id="searchSubSystemMenuBtn"
+                                            disabled
+                                                    type="button"
+                                                    onclick="SearchSubSystemMenu()"
+                                                    title="Search Sub System Menu">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div id="systemDropdownTableContainer" style="display:none">
@@ -99,6 +119,138 @@
         </div>
 	</main>
 </form>
+
+@* <-- system menu modal --> *@
+<div class="modal" id="systemMenuDropdownSearchModal" tabindex="-1"
+    aria-labelledby="systemMenuDropdownSearchModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="systemMenuDropdownSearchModalLabel">
+                    Search System Menu
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="text"
+                    id="systemMenuDropDownSearchInput"
+                    class="form-control border-primary mb-3"
+                    placeholder="Search by menu code or menu name..."
+                    autocomplete="off" />
+
+                <div id="systemMenuDropdownSearchResults"
+                    class="table-responsive"
+                    style="max-height:300px; overflow-y:auto;">
+
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Menu Code</th>
+                                <th>Menu Name</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="systemMenuDropdownSearchTableBody">
+                            @for (int i = 0; i < Model.SystemDropdownMenuList.Count; i++)
+                            {
+                                <tr class="systemMenuDropdownSearchItem"
+                                    data-id="@Model.SystemDropdownMenuList[i].Id"
+                                    style="cursor:pointer;">
+
+                                    <td>
+                                        <button type="button"
+                                        class="btn btn-primary btn-sm selectSystemMenuDropdownBtn">
+                                            Select
+                                        </button>
+                                    </td>
+                                    <td>@Model.SystemDropdownMenuList[i].Code</td>
+                                    <td>@Model.SystemDropdownMenuList[i].Description</td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <-- sub system menu modal --> *@
+<div class="modal" id="subSystemMenuDropdownSearchModal" tabindex="-1"
+    aria-labelledby="subSystemMenuDropdownSearchModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="subSystemMenuDropdownSearchModalLabel">
+                    Search Sub System Menu
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="text"
+                    id="subSystemMenuDropDownSearchInput"
+                    class="form-control border-primary mb-3"
+                    placeholder="Search by menu code or menu name..."
+                    autocomplete="off" />
+
+                <div id="subSystemMenuDropdownSearchResults"
+                    class="table-responsive"
+                    style="max-height:300px; overflow-y:auto;">
+
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Menu Code</th>
+                                <th>Menu Name</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="subSystemMenuDropdownSearchTableBody">
+                            @for (int i = 0; i < Model.SubSystemDropdownMenuList.Count; i++)
+                            {
+                                <tr class="subSystemMenuDropdownSearchItem"
+                                    data-id="@Model.SubSystemDropdownMenuList[i].Id"
+                                    style="cursor:pointer;">
+
+                                    <td>
+                                        <button type="button"
+                                        class="btn btn-primary btn-sm subSelectSystemMenuDropdownBtn">
+                                            Select
+                                        </button>
+                                    </td>
+                                    <td>@Model.SubSystemDropdownMenuList[i].Code</td>
+                                    <td>@Model.SubSystemDropdownMenuList[i].Description</td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -186,45 +186,6 @@ async function SystemMenuChange() {
 
 // checks if previous row fields are empty
 let previousRowAlertOpen = false;
-// function CheckPreviousSubMenuRow(input) {
-
-//     // Prevent the same alert from opening twice
-//     if (previousRowAlertOpen) return;
-
-//     let currentRow = $(input).closest("tr");
-//     let isPreviousRowsComplete = true;
-
-//     currentRow.prevAll("tr").get().reverse().forEach(function (row) {
-
-//         let previousCode = $(row).find(".subMenuCode").val().trim();
-//         let previousName = $(row).find(".subMenuDescription").val().trim();
-
-//         if (previousCode === "" || previousName === "") {
-//             isPreviousRowsComplete = false;
-//         }
-//     });
-
-//     if (!isPreviousRowsComplete) {
-
-//         previousRowAlertOpen = true;
-
-//         Swal.fire({
-//             title: "Error!",
-//             text: "Please complete all previous rows before proceeding.",
-//             icon: "warning"
-//         }).then(() => {
-
-//             // Remove focus from the input after dismissing the alert
-//             $(input).blur();
-
-//             previousRowAlertOpen = false;
-//         });
-
-//         return false;
-//     }
-
-//     return true;
-// }
 function CheckPreviousSubMenuRow(input) {
 
     // Stop if an alert is already active

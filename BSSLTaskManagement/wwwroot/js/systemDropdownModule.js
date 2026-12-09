@@ -8,6 +8,11 @@ async function SystemDropdownMenuChange() {
         const menuId = document.getElementById('selectSysDrpdwnMenu').value;
 
         const subMenuDropdown = document.getElementById('selectSysDrpdwnSubMenu');
+        const subMenuSearchButton = document.getElementById('searchSubSystemMenuBtn');
+
+        // Enable or disable the submenu dropdown and search button based on menu selection
+        subMenuDropdown.disabled = !menuId;
+        subMenuSearchButton.disabled = !menuId;
 
         subMenuDropdown.innerHTML = `
             <option value="">--Select System Sub-Menu--</option>
@@ -69,6 +74,12 @@ async function SystemDropdownMenuChange() {
 
             subMenuDropdown.appendChild(option);
         });
+
+        subMenuDropdown.disabled = false;
+        subMenuSearchButton.disabled = false;
+
+        // Populate the Sub System Menu search modal
+        PopulateSubSystemMenuSearchResults(result.data);
     }
     catch (e) {
         console.log(e);
@@ -163,7 +174,7 @@ async function SystemDropdownSubMenuChange() {
                     class="form-control border-primary description" />`,
                 `<input
                     style="width:100px"
-                    
+                    onchange="CheckForDuplicateOrderNumber()"
                     value="${item.orderNumber ?? ''}"
                     type="text"
                     required
@@ -246,7 +257,7 @@ function AddDropdownSubMenuRow() {
             style="width:100px"
             type="text"
             required
-            
+            onchange="CheckForDuplicateOrderNumber()"
             class="form-control border-primary orderNumber" />`,
 
         `<select
@@ -273,6 +284,10 @@ function AddDropdownSubMenuRow() {
 // Function to submit System Dropdown Sub-Menu records
 async function SubmitDropdownSubMenu() {
     try {
+
+        if (CheckForDuplicateCodes() || CheckForDuplicateOrderNumber()) {
+            return;
+        }
 
         $(".loadingDiv-parent").fadeIn("fast");
 
@@ -305,72 +320,6 @@ async function SubmitDropdownSubMenu() {
             return;
         }
 
-        // const systemDropdownSubMenu = [];
-
-        // Validate and collect the rows.
-        // for (let i = 0; i < tableRows.length; i++) {
-
-        //     const row = $(tableRows[i]);
-
-        //     const codeInput = row.find('.dropdownCode')[0];
-        //     const nameInput = row.find('.dropdownName')[0];
-        //     const descriptionInput = row.find('.description')[0];
-        //     const orderNumberInput = row.find('.orderNumber')[0];
-        //     const relatedToInput = row.find('.relatedTo')[0];
-
-        //     // Validate required fields.
-        //     const requiredInputs = [
-        //         codeInput,
-        //         nameInput,
-        //         orderNumberInput
-        //     ];
-
-        //     for (const input of requiredInputs) {
-
-        //         if (!input || !input.value.trim()) {
-
-        //             if (input) {
-        //                 input.reportValidity();
-        //             }
-
-        //             else {
-        //                 Swal.fire({
-        //                     icon: "error",
-        //                     title: "Invalid Row",
-        //                     text: `A required field is missing in row ${i + 1}.`
-        //                 });
-        //             }
-
-        //             return;
-        //         }
-        //     }
-
-        //     // Validate Order Number as a number.
-        //     const orderNumber = Number(orderNumberInput.value);
-
-        //     if (!Number.isInteger(orderNumber)) {
-
-        //         orderNumberInput.setCustomValidity("Enter a valid whole number.");
-        //         orderNumberInput.reportValidity();
-        //         orderNumberInput.setCustomValidity("");
-
-        //         return;
-        //     }
-
-        //     systemDropdownSubMenu.push({
-
-        //         code: codeInput.value.trim(),
-
-        //         systemDescription: nameInput.value.trim(),
-
-        //         description: descriptionInput?.value.trim() || "",
-
-        //         orderNumber: orderNumber,
-
-        //         relatedTo: relatedToInput?.value || ""
-
-        //     });
-        // }
         const systemDropdownSubMenu = [];
 
         // Validate and collect the rows.
@@ -552,8 +501,25 @@ async function SubmitDropdownSubMenu() {
                 text: result.statusDescription
             });
 
-            // Reload the saved records.
-            await SystemDropdownSubMenuChange();
+            // // Reload the saved records.
+            // await SystemDropdownSubMenuChange();
+            // Reset System Menu
+            document.getElementById('selectSysDrpdwnMenu').value = "";
+
+            // Reset Sub-Menu
+            document.getElementById('selectSysDrpdwnSubMenu').innerHTML = `
+                <option value="">--Select System Sub-Menu--</option>
+            `;
+
+            // Reset hidden IDs
+            document.getElementById('menuId').value = "";
+            document.getElementById('subMenuId').value = "";
+
+            // Clear the DataTable
+            systemDropdownSubMenuTable.clear().draw();
+
+            // Hide the table container
+            $("#systemDropdownTableContainer").hide();
         }
         else {
 
@@ -579,31 +545,11 @@ async function SubmitDropdownSubMenu() {
 
     }
     finally {
+        // window.location.reload();
         $(".loadingDiv-parent").stop(true, true).fadeOut(100);
     }
 }
 
-// function CheckForDuplicateCodes() {
-//     const tableRows = systemDropdownSubMenuTable.rows().nodes().toArray();
-
-//     const codes = tableRows.map(row => {
-//         const codeInput = $(row).find('.dropdownCode')[0];
-//         return codeInput ? codeInput.value.trim().toLowerCase() : null;
-//     }).filter(code => code !== null);
-
-//     const duplicates = codes.filter((code, index) => codes.indexOf(code) !== index);
-
-//     if (duplicates.length > 0) {
-//         Swal.fire({
-//             icon: "warning",
-//             title: "Duplicate Codes",
-//             text: `Duplicate code found: ${[...new Set(duplicates)].join(", ")}. Each dropdown record must have a unique code.`
-//         });
-//         return true; // Duplicates found
-//     }
-
-//     return false; // No duplicates
-// }
 function CheckForDuplicateCodes() {
     const tableRows = systemDropdownSubMenuTable.rows().nodes().toArray();
 
@@ -634,53 +580,36 @@ function CheckForDuplicateCodes() {
     return false;
 }
 
-// function CheckPreviousRowForEmpty(input) {
-//     const currentRow = $(input).closest('tr');
-//     const previousRows = currentRow.prevAll('tr');
+function CheckForDuplicateOrderNumber() {
+    const tableRows = systemDropdownSubMenuTable.rows().nodes().toArray();
 
-//     let isValid = true;
+    const orderNumber = tableRows.map(row => {
+        const orderNumberInput = $(row).find('.orderNumber')[0];
+        return orderNumberInput ? orderNumberInput.value.trim().toLowerCase() : null;
+    }).filter(orderNumber => orderNumber !== null && orderNumber !== "");
 
-//     previousRows.each(function () {
-//         const previousCodeInput = $(this).find('.dropdownCode')[0];
-//         const previousNameInput = $(this).find('.dropdownName')[0];
-//         const previousOrderNumberInput = $(this).find('.orderNumber')[0];
+    // No need to check if there is only one non-empty code
+    if (orderNumber.length <= 1) {
+        return false;
+    }
 
-//         if (previousCodeInput && !previousCodeInput.value.trim()) {
-//             Swal.fire({
-//                 icon: "warning",
-//                 title: "Missing Code",
-//                 text: "Please fill in the code for all previous rows before adding a new one."
-//             });
+    const duplicates = orderNumber.filter(
+        (value, index) => orderNumber.indexOf(value) !== index
+    );
 
-//             isValid = false;
-//             return false; // Break out of each()
-//         }
+    if (duplicates.length > 0) {
+        Swal.fire({
+            icon: "warning",
+            title: "Duplicate Order Numbers",
+            text: `Duplicate order number found. Each record must be unique.`
+        });
 
-//         if (previousNameInput && !previousNameInput.value.trim()) {
-//             Swal.fire({
-//                 icon: "warning",
-//                 title: "Missing Name",
-//                 text: "Please fill in the name for all previous rows before adding a new one."
-//             });
+        return true;
+    }
 
-//             isValid = false;
-//             return false;
-//         }
+    return false;
+}
 
-//         if (previousOrderNumberInput && !previousOrderNumberInput.value.trim()) {
-//             Swal.fire({
-//                 icon: "warning",
-//                 title: "Missing Order Number",
-//                 text: "Please fill in the order number for all previous rows before adding a new one."
-//             });
-
-//             isValid = false;
-//             return false;
-//         }
-//     });
-
-//     return isValid;
-// }
 let previousRowAlertOpen = false;
 
 function CheckPreviousRowForEmpty(input) {
@@ -744,6 +673,212 @@ function DeleteDropdownSubMenuRow(button) {
         .remove()
         .draw();
 }
+
+// modal search for system menus start
+// Open System Menu Search Modal
+function SearchSystemMenu() {
+    document.getElementById('systemMenuDropDownSearchInput').value = '';
+
+    const modal = new bootstrap.Modal(
+        document.getElementById('systemMenuDropdownSearchModal')
+    );
+
+    modal.show();
+
+    FilterSystemMenus();
+}
+function FilterSystemMenus() {
+    const searchValue = document.getElementById('systemMenuDropDownSearchInput')
+        .value.toLowerCase().trim();
+
+    const resultsContainer = document.getElementById('systemMenuDropdownSearchResults');
+    const menuItems = document.querySelectorAll('.systemMenuDropdownSearchItem');
+
+    // if (!searchValue) {
+    //     resultsContainer.style.display = 'none';
+    //     return;
+    // }
+
+    let hasResults = false;
+    // let serialNumber = 1;
+    console.log("menuItems:")
+    console.table(menuItems)
+
+    menuItems.forEach(item => {
+        const menuCode = item.cells[1].textContent.toLowerCase();
+        const menuName = item.cells[2].textContent.toLowerCase();
+
+        const matches = menuCode.includes(searchValue) ||
+                        menuName.includes(searchValue);
+
+        item.style.display = matches ? '' : 'none';
+
+        if (matches) {
+            // item.cells[0].textContent = serialNumber++;
+            hasResults = true;
+        }
+    });
+
+    resultsContainer.style.display = hasResults ? 'block' : 'none';
+}
+
+// Search as user types
+document.getElementById('systemMenuDropDownSearchInput')
+    .addEventListener('input', FilterSystemMenus);
+
+
+// Select a System Menu from Search Results
+document.addEventListener('click', function (e) {
+    const selectedItem = e.target.closest('.systemMenuDropdownSearchItem, .selectSystemMenuDropdownBtn');
+
+    if (!selectedItem) return;
+
+    const row = selectedItem.closest('.systemMenuDropdownSearchItem');
+
+    if (!row) return;
+
+    const menuId = row.dataset.id;
+
+    const selectElement = document.getElementById('selectSysDrpdwnMenu');
+    selectElement.value = menuId;
+
+    document.getElementById('menuId').value = menuId;
+
+    bootstrap.Modal.getInstance(
+        document.getElementById('systemMenuDropdownSearchModal')
+    ).hide();
+
+    SystemDropdownMenuChange();
+});
+
+// focus the cursor on the search input when the modal is shown
+$('#systemMenuDropdownSearchModal').on('shown.bs.modal', function () {
+
+    setTimeout(function () {
+        document.getElementById('systemMenuDropDownSearchInput').focus();
+    }, 100);
+});
+// modal search for system menus end
+
+// modal search for sub system menus start
+// Open Sub System Menu Search Modal
+function SearchSubSystemMenu() {
+    document.getElementById('subSystemMenuDropDownSearchInput').value = '';
+
+    const modal = new bootstrap.Modal(
+        document.getElementById('subSystemMenuDropdownSearchModal')
+    );
+
+    modal.show();
+
+    FilterSubSystemMenus();
+}
+function PopulateSubSystemMenuSearchResults(subMenus) {
+    const tableBody = document.getElementById('subSystemMenuDropdownSearchTableBody');
+
+    // Clear previous submenu search results
+    tableBody.innerHTML = '';
+
+    subMenus.forEach(item => {
+        const row = document.createElement('tr');
+
+        row.className = 'subSystemMenuDropdownSearchItem';
+        row.dataset.id = item.id;
+        row.style.cursor = 'pointer';
+
+        row.innerHTML = `
+            <td>
+                <button type="button"
+                    class="btn btn-primary btn-sm subSelectSystemMenuDropdownBtn">
+                    Select
+                </button>
+            </td>
+            <td></td>
+            <td></td>
+        `;
+
+        // Populate text safely
+        row.cells[1].textContent = item.code ?? '';
+        row.cells[2].textContent = item.description ?? '';
+
+        tableBody.appendChild(row);
+    });
+
+    // Display all retrieved records initially
+    FilterSubSystemMenus();
+}
+function FilterSubSystemMenus() {
+    const searchValue = document.getElementById('subSystemMenuDropDownSearchInput')
+        .value.toLowerCase().trim();
+
+    const resultsContainer = document.getElementById('subSystemMenuDropdownSearchResults');
+    const subMenuItems = document.querySelectorAll('.subSystemMenuDropdownSearchItem');
+
+    // if (!searchValue) {
+    //     resultsContainer.style.display = 'none';
+    //     return;
+    // }
+
+    let hasResults = false;
+    // let serialNumber = 1;
+    console.log("subMenuItems:")
+    console.table(subMenuItems)
+
+    subMenuItems.forEach(item => {
+        const menuCode = item.cells[1].textContent.toLowerCase();
+        const menuName = item.cells[2].textContent.toLowerCase();
+
+        const matches = menuCode.includes(searchValue) ||
+                        menuName.includes(searchValue);
+
+        item.style.display = matches ? '' : 'none';
+
+        if (matches) {
+            // item.cells[0].textContent = serialNumber++;
+            hasResults = true;
+        }
+    });
+
+    resultsContainer.style.display = hasResults ? 'block' : 'none';
+}
+
+// Search as user types
+document.getElementById('subSystemMenuDropDownSearchInput')
+    .addEventListener('input', FilterSubSystemMenus);
+
+
+// Select a System Menu from Search Results
+document.addEventListener('click', function (e) {
+    const selectedItem = e.target.closest('.subSystemMenuDropdownSearchItem, .subSelectSystemMenuDropdownBtn');
+
+    if (!selectedItem) return;
+
+    const row = selectedItem.closest('.subSystemMenuDropdownSearchItem');
+
+    if (!row) return;
+
+    const subMenuId = row.dataset.id;
+
+    const selectElement = document.getElementById('selectSysDrpdwnSubMenu');
+    selectElement.value = subMenuId;
+
+    document.getElementById('subMenuId').value = subMenuId;
+
+    bootstrap.Modal.getInstance(
+        document.getElementById('subSystemMenuDropdownSearchModal')
+    ).hide();
+
+    SystemDropdownSubMenuChange();
+});
+
+// focus the cursor on the search input when the modal is shown
+$('#subSystemMenuDropdownSearchModal').on('shown.bs.modal', function () {
+
+    setTimeout(function () {
+        document.getElementById('subSystemMenuDropDownSearchInput').focus();
+    }, 100);
+});
+// modal search for sub system menus end
 
 // create and initialize the DataTable when the document is ready
 $(document).ready(function () {
