@@ -87,10 +87,16 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// // Redirect root to Index (do not redirect to Login)
+// app.MapGet("/", context =>
+// {
+//     context.Response.Redirect("/Index");
+//     return Task.CompletedTask;
+// });
 // Redirect root to Index (do not redirect to Login)
 app.MapGet("/", context =>
 {
-    context.Response.Redirect("/Index");
+    context.Response.Redirect("/Identity/Account/Login");
     return Task.CompletedTask;
 });
 app.MapRazorPages();
