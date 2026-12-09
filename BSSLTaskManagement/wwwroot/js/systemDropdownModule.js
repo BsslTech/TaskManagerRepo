@@ -174,7 +174,7 @@ async function SystemDropdownSubMenuChange() {
                     class="form-control border-primary description" />`,
                 `<input
                     style="width:100px"
-                    
+                    onchange="CheckForDuplicateOrderNumber()"
                     value="${item.orderNumber ?? ''}"
                     type="text"
                     required
@@ -257,7 +257,7 @@ function AddDropdownSubMenuRow() {
             style="width:100px"
             type="text"
             required
-            
+            onchange="CheckForDuplicateOrderNumber()"
             class="form-control border-primary orderNumber" />`,
 
         `<select
@@ -284,6 +284,10 @@ function AddDropdownSubMenuRow() {
 // Function to submit System Dropdown Sub-Menu records
 async function SubmitDropdownSubMenu() {
     try {
+
+        if (CheckForDuplicateCodes() || CheckForDuplicateOrderNumber()) {
+            return;
+        }
 
         $(".loadingDiv-parent").fadeIn("fast");
 
@@ -568,6 +572,36 @@ function CheckForDuplicateCodes() {
             icon: "warning",
             title: "Duplicate Codes",
             text: `Duplicate code found: ${[...new Set(duplicates)].join(", ")}. Each dropdown record must have a unique code.`
+        });
+
+        return true;
+    }
+
+    return false;
+}
+
+function CheckForDuplicateOrderNumber() {
+    const tableRows = systemDropdownSubMenuTable.rows().nodes().toArray();
+
+    const orderNumber = tableRows.map(row => {
+        const orderNumberInput = $(row).find('.orderNumber')[0];
+        return orderNumberInput ? orderNumberInput.value.trim().toLowerCase() : null;
+    }).filter(orderNumber => orderNumber !== null && orderNumber !== "");
+
+    // No need to check if there is only one non-empty code
+    if (orderNumber.length <= 1) {
+        return false;
+    }
+
+    const duplicates = orderNumber.filter(
+        (value, index) => orderNumber.indexOf(value) !== index
+    );
+
+    if (duplicates.length > 0) {
+        Swal.fire({
+            icon: "warning",
+            title: "Duplicate Order Numbers",
+            text: `Duplicate order number found. Each record must be unique.`
         });
 
         return true;
