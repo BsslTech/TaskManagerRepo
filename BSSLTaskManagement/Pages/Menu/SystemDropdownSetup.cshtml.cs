@@ -11,6 +11,7 @@ public class SystemDropdownSetup(ISystemSerivces system) : PageModel
 	public List<SystemDropDownVM> SystemDropdownSubMenu { get; set; } = [];
 	public ResponseVM SavedResponse { get; set; } = new();
 	public List<GeneralCodesVM> SystemDropdownMenuList { get; set; } = [];
+	public List<GeneralCodesVM> SubSystemDropdownMenuList {get; set; } = [];
 	public async Task<IActionResult> OnGetAsync()
 	{
 		SystemDropdownMenuList = await system.GetSystemMenusAsync();
@@ -25,6 +26,7 @@ public class SystemDropdownSetup(ISystemSerivces system) : PageModel
 		{
 			status = "info";
 		}
+		SubSystemDropdownMenuList = subMenus;
 		object statDesc = subMenus.Count > 0
 		? "Submenus retrieved successfully." : "";
 
