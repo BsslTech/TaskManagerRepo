@@ -62,6 +62,7 @@ namespace TaskManagement
         public  DbSet<StateTab> StateTab { get; set; }
         public  DbSet<LgaTab> LgaTab { get; set; }
         public DbSet<SubMenusetupByEntityTab> SubMenusetupByEntityTab { get; set; }
+        public DbSet<TaskAssignTab> TaskAssignTab { get; set; }
 
 
 
