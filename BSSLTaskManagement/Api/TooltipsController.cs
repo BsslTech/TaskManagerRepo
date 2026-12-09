@@ -148,7 +148,7 @@ namespace BSSLTaskManagement.Api
             return Ok(content);
         }
 
-        public IActionResult? ValidateApiKey()
+        private IActionResult? ValidateApiKey()
         {
             var configuredApiKey = _configuration["TooltipSync:ApiKey"];
             var providedApiKey = Request.Headers["X-Tooltip-Api-Key"].FirstOrDefault();

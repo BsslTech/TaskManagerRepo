@@ -1,6 +1,10 @@
 using BSSLTaskManagement.Services;
 using BSSLTaskManagement.ServicesInterfaces;
+using BSSLTaskManagement.ServicesInterfaces.TaskAssigmentServices;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using TaskManagement;
 using static TaskManagement.IdentityLib;
 
@@ -57,6 +61,20 @@ builder.Services.AddScoped<ISystemSerivces, SystemSerivces>();
 builder.Services.AddScoped<IMainMenuSetupServices, MainMenuSetupServices>();
 builder.Services.AddScoped<IUserManagementServices, UserManagementServices>();
 builder.Services.AddScoped<IConstituencyService, ConstituencyService>();
+builder.Services.AddScoped<IAssignTaskServices, AssignTaskServices>();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1",
+        new OpenApiInfo
+        {
+            Title = "BSSL TASK MANAGEMENT SYSTEM API",
+            Version = "v1"
+        });
+    
+    //var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    //var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    //options.IncludeXmlComments(xmlPath);
+});
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/");
@@ -68,13 +86,17 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 else
 {
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
+// Configure the HTTP request pipeline.
 
 app.UseHttpsRedirection();
 app.UseDefaultFiles();
@@ -87,11 +109,14 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Redirect root to Index (do not redirect to Login)
-app.MapGet("/", context =>
+// Always sign out and redirect to Login when application root is accessed
+app.MapGet("/", async context =>
 {
-    context.Response.Redirect("/Index");
-    return Task.CompletedTask;
+    // Clear existing authentication cookie
+    await context.SignOutAsync(IdentityConstants.ApplicationScheme);
+
+    // Redirect to Login page
+    context.Response.Redirect("/Identity/Account/Login");
 });
 app.MapRazorPages();
 app.MapControllers();
