@@ -426,7 +426,6 @@
                                             <p> Sub-menu Setup</p>
                                         </a>
                                     </li>
-
                                     <li class="nav-item">
                                         <a href="/Menu/ClientFormsAllocation" class="nav-link">
                                             <i class="nav-icon bi bi-circle"></i>
@@ -448,6 +447,22 @@
                                         <a href="/Menu/SystemMenuSetup" class="nav-link">
                                             <i class="nav-icon bi bi-circle"></i>
                                             <p> System Menu Setup</p>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="/Menu/SystemSubMenuSetup" class="nav-link">
+                                            <i class="nav-icon bi bi-circle"></i>
+                                            <p> System Sub Menu Setup</p>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="/Menu/SystemDropdownSetup" class="nav-link">
+                                            <i class="nav-icon bi bi-circle"></i>
+                                            <p> System Dropdown Setup</p>
                                         </a>
                                     </li>
                                 </ul>
@@ -493,7 +508,36 @@
                                     </li>
                                 </ul>
                             </li>
+
+                           <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <i class="nav-icon bi bi-clipboard-fill"></i>
+                                    <p>
+                                       Assign Task
+                                        <i class="nav-arrow bi bi-chevron-right"></i>
+                                    </p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="/Menu/Definition" class="nav-link">
+                                            <i class="nav-icon bi bi-circle"></i>
+                                            <p> Task Definition </p>
+                                        </a>
+                                    </li>
+                                </ul>
+                                  
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="/Menu/AssignTaskToStaff" class="nav-link">
+                                            <i class="nav-icon bi bi-circle"></i>
+                                            <p> Assign Task To Staff </p>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
                         }
+
+
                     </ul>
                     <!--end::Sidebar Menu-->
                 </nav>
@@ -573,7 +617,9 @@
             crossorigin="anonymous"></script>
 
  
-
+    <!--for excel-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="~/js/excelImportExport.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/duplicateValidator.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -581,6 +627,7 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/dataTable.js" asp-append-version="true"></script>
     <script src="~/js/loader.js" asp-append-version="true"></script>
+ 
 
 
 
