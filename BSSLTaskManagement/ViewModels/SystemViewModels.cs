@@ -10,7 +10,8 @@ namespace BSSLTaskManagement.ViewModels
             public string Code { get; set; }
             public string Description { get; set; }
         }
-        public class ResponseVM{
+        public class ResponseVM
+        {
             public string Status { get; set; }
             public string StatusDescription { get; set; }
         }
@@ -43,7 +44,6 @@ namespace BSSLTaskManagement.ViewModels
             public string? HelperFileName { get; set; } = "";
             public string? YouTubeHash { get; set; } = "";
         }
-
         public class TwoFactorVM
         {
             public string UseType { get; set; }
@@ -55,6 +55,15 @@ namespace BSSLTaskManagement.ViewModels
         {
             public string? Code { get; set; } = "";
             public string? Description { get; set; } = "";
+        }
+        public class SystemDropDownVM
+        {
+            public string Code { get; set; } = null!;
+            public string SystemDescription { get; set; } = null!;
+            public int? OrderNumber { get; set; } = null!;
+            public string? Description { get; set; } = "";
+            public string? RelatedTo { get; set; } = "";
+
         }
     }
 }

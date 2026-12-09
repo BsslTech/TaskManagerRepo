@@ -19,9 +19,15 @@ namespace BSSLTaskManagement.ServicesInterfaces
         Task<ResponseVM> SaveSystemMenusAsync(GeneralCodesVM menu);
         Task<List<GeneralCodesVM>> GetClientsAsync();
         Task<ResponseVM> SaveClientAsync(GeneralCodesVM menu);
-
         Task<TwoFactorVM> GetTwoFactorAuthenticationAsync();
         Task<ResponseVM> SaveTwoFactorAuthenticationAsync(TwoFactorVM twoFactor);
+        Task<List<GeneralCodesVM>> GetSystemSubMenusByMenuIdAsync(int menuId);
+        Task<ResponseVM> SaveSystemSubMenusByAsync(int menuId, List<GeneralCodesVM> subMenus);
+        Task<List<SystemDropDownVM>> GetSystemDropDownValuesByMenuIdAsync(int menuId, int submenuId);
+        Task<ResponseVM> SaveSystemDropDownValuesByMenuIdAsync(
+            int menuId,
+            int subMenuId,
+            List<SystemDropDownVM> systemDropdownSubMenu);
     }
     public class SystemSerivces(TaskDbContext context, IWebHostEnvironment environment) : ISystemSerivces
     {
@@ -126,8 +132,6 @@ namespace BSSLTaskManagement.ServicesInterfaces
                                 StatusDescription = $"Invalid file type for {item.SystemCode}"
                             };
                         }
-
-                       
 
                         using var stream = new FileStream(filePath, FileMode.Create);
                         await item.HelperFile.CopyToAsync(stream);
@@ -426,7 +430,6 @@ namespace BSSLTaskManagement.ServicesInterfaces
                     Status = "Error",
                     StatusDescription = "Enter menu description"
                 };
-            
             try
             {
 
@@ -438,8 +441,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                 _context.SystemMenuTab.Add(dbModule);
                 else
                 _context.SystemMenuTab.Update(dbModule);
-               
-              int succeeded =   await _context.SaveChangesAsync();
+                int succeeded =   await _context.SaveChangesAsync();
 
                 return new ResponseVM
                 {
@@ -559,6 +561,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                 return new TwoFactorVM();
             }
         }
+
         public async Task<ResponseVM> SaveTwoFactorAuthenticationAsync(TwoFactorVM twoFactor)
         {
             if (twoFactor == null)
@@ -663,6 +666,240 @@ namespace BSSLTaskManagement.ServicesInterfaces
                     Status = "Error",
                     StatusDescription =
                         "An error occurred while saving the two-factor authentication settings."
+                };
+            }
+        }
+
+        public async Task<List<GeneralCodesVM>> GetSystemSubMenusByMenuIdAsync(int menuId)
+        {
+            List<GeneralCodesVM> generalCodes = [];
+            try
+            {
+                generalCodes = await _context.SystemSubMenuTab.Where(s => s.SystemMenuTabId == menuId).AsNoTracking()
+                    .Select(i => new GeneralCodesVM
+                    {
+                        Id = i.Id,
+                        Code = i.Code,
+                        Description = i.Desc,
+                    }).ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                generalCodes = [];
+            }
+            return generalCodes;
+        }
+
+        public async Task<ResponseVM> SaveSystemSubMenusByAsync(int menuId, List<GeneralCodesVM> subMenus)
+        {
+            var response = new ResponseVM
+            {
+                Status = "Error",
+                StatusDescription = "Sub-Menus could not be saved or updated"
+            };
+
+            var submenusToSave = subMenus.Where(s => !string.IsNullOrWhiteSpace(s.Code)
+            && !string.IsNullOrWhiteSpace(s.Description)).ToList();
+            if (!submenusToSave.Any())
+            {
+                response.StatusDescription = "At least one sub-menu is required";
+                return response;
+
+            }
+
+            try
+            {
+
+                var dbSubmenus = await context.SystemSubMenuTab.Where(k => k.SystemMenuTabId == menuId).ToListAsync();
+
+                var dbDict = dbSubmenus
+                .ToDictionary(x => x.Code, StringComparer.OrdinalIgnoreCase);
+                // .ToDictionary(x => x.Id);
+
+                var incomingDict = submenusToSave.ToDictionary(x => x.Code, StringComparer.OrdinalIgnoreCase);
+
+                foreach (var item in submenusToSave)
+                {
+                    // if (item.Id.HasValue && dbDict.TryGetValue(item.Id.Value, out var existing))
+                    if (dbDict.TryGetValue(item.Code, out var existing))
+                    {
+                        existing.Desc = item.Description;
+                        existing.Code = item.Code;
+                        existing.SystemMenuTabId = menuId;
+                    }
+                    else
+                    {
+                        var newItem = new SystemSubMenuTab
+                        {
+                            Code = item.Code,
+                            Desc = item.Description,
+                            SystemMenuTabId = menuId,
+                        };
+
+                        context.SystemSubMenuTab.Add(newItem);
+                    }
+                }
+
+                // DELETE records not in incoming list
+                var toDelete = dbSubmenus
+                    .Where(x => !incomingDict.ContainsKey(x.Code))
+                    .ToList();
+
+                // if (toDelete.Any())
+                //     context.SystemSubMenuTab.RemoveRange(toDelete);
+
+                // Preferred over the commented code above because it checks whether
+                // each record is referenced in SystemDefTab before deleting it.
+                // helps prevent foreign key constraint violations.
+                foreach (var item in toDelete)
+                {
+                    bool isReferenced = await context.SystemDefTab
+                        .AnyAsync(x => x.SystemSubMenuTabId == item.Id);
+
+                    if (!isReferenced)
+                    {
+                        context.SystemSubMenuTab.Remove(item);
+                    }
+                }
+
+                await context.SaveChangesAsync();
+
+                return new ResponseVM
+                {
+                    Status = "Success",
+                    StatusDescription = "Sub-menu successfully saved"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = $"Sub-menu not successfully saved: {ex.Message}"
+                };
+            }
+        }
+        public async Task<List<SystemDropDownVM>> GetSystemDropDownValuesByMenuIdAsync(int menuId, int submenuId)
+        {
+            List<SystemDropDownVM> generalCodes = [];
+            try
+            {
+                generalCodes = await _context.SystemDefTab.Where(s => s.SystemSubMenuTabId == submenuId
+                && s.SystemSubMenuTab.SystemMenuTab.Id == menuId).AsNoTracking()
+                    .Select(i => new SystemDropDownVM
+                    {
+                        Code = i.Code,
+                        SystemDescription = i.Desc,
+                        // Description = i.Description ?? "",
+                        RelatedTo = i.IsLiquid,
+                        OrderNumber = i.OrderNo
+                    }).ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                generalCodes = [];
+            }
+            return generalCodes;
+        }
+
+        public async Task<ResponseVM> SaveSystemDropDownValuesByMenuIdAsync(
+            int menuId,
+            int subMenuId,
+            List<SystemDropDownVM> systemDropdownSubMenu)
+        {
+            var response = new ResponseVM
+            {
+                Status = "Error",
+                StatusDescription = "Dropdown values could not be saved or updated"
+            };
+
+            if (systemDropdownSubMenu == null || systemDropdownSubMenu.Count == 0)
+			{
+                response.StatusDescription = "There are no dropdown records to save.";
+                return response;
+			}
+
+            var dropdownsToSave = systemDropdownSubMenu.Where(s => !string.IsNullOrWhiteSpace(s.Code)
+            && !string.IsNullOrWhiteSpace(s.SystemDescription)).ToList();
+            if (!dropdownsToSave.Any())
+            {
+                response.StatusDescription = "At least one dropdown value is required";
+                return response;
+            }
+
+            // Check for duplicate codes within the submitted records.
+			var duplicateCodes = systemDropdownSubMenu
+				.Where(x => !string.IsNullOrWhiteSpace(x.Code))
+				.GroupBy(x => x.Code.Trim(), StringComparer.OrdinalIgnoreCase)
+				.Where(g => g.Count() > 1)
+				.Select(g => g.Key)
+				.ToList();
+
+            if (duplicateCodes.Count > 0)
+            {
+                response.StatusDescription = $"Duplicate dropdown code(s): {string.Join(", ", duplicateCodes)}";
+                return response;
+			}
+
+            try
+            {
+                var dbDropdowns = await context.SystemDefTab.Where(k => k.SystemSubMenuTabId == subMenuId).ToListAsync();
+
+                var dbDict = dbDropdowns
+                    .ToDictionary(x => x.Code.Trim(), StringComparer.OrdinalIgnoreCase);
+
+                var incomingDict = dropdownsToSave.ToDictionary(x => x.Code.Trim(), StringComparer.OrdinalIgnoreCase);
+
+                foreach (var item in dropdownsToSave)
+                {
+                    if (dbDict.TryGetValue(item.Code.Trim(), out var existing))
+                    {
+                        existing.Desc = item.SystemDescription;
+                        existing.Code = item.Code;
+                        existing.OrderNo = item.OrderNumber ?? 0;
+                        existing.IsLiquid = item.RelatedTo;
+                        existing.Description = item.Description ?? "";
+                    }
+                    else
+                    {
+                        var newItem = new SystemDefTab
+                        {
+                            Code = item.Code,
+                            Desc = item.SystemDescription,
+                            OrderNo = item.OrderNumber ?? 0,
+                            IsLiquid = item.RelatedTo,
+                            Description = item.Description ?? "",
+                            SystemSubMenuTabId = subMenuId,
+                        };
+
+                        context.SystemDefTab.Add(newItem);
+                    }
+                }
+
+                // DELETE records not in incoming list
+                var toDelete = dbDropdowns
+                    .Where(x => !incomingDict.ContainsKey(x.Code))
+                    .ToList();
+
+                if (toDelete.Any())
+                    context.SystemDefTab.RemoveRange(toDelete);
+
+                await context.SaveChangesAsync();
+
+                return new ResponseVM
+                {
+                    Status = "Success",
+                    StatusDescription = "Dropdown values successfully saved"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = $"Dropdown values not successfully saved: {ex.Message}"
                 };
             }
         }

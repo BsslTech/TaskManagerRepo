@@ -14,6 +14,7 @@ public class SystemDefTab
     public string? Desc { get; set; }
 
     public string? IsLiquid { get; set; }
+    public string? Description { get; set; }
 
     public int? OrderNo { get; set; }
 

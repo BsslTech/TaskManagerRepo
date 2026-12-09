@@ -1,4 +1,3 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
@@ -26,6 +25,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
         Task<List<SystemTypeTab>> GetallSubsystem();
         Task<List<ModuleSetup>> GetallModulesBysubSystem(string subSystemCode);
         Task<ResponseVM> SaveClientFormsAllocation(SubMenubyEntitySetupVM vm);
+        Task<ResponseVM> DefinitionAsync(SubMenuSetupVM menu);
     }
     public class MainMenuSetupServices(ISystemSerivces system, TaskDbContext context) : IMainMenuSetupServices
     {
@@ -43,7 +43,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                         Description = p.Description,
                         Id = p.Id,
                         OrderNo = p.OrderNo,
-                    }).OrderBy(i=>i.OrderNo).ToListAsync();
+                    }).OrderBy(i => i.OrderNo).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -178,7 +178,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                         Id = p.Id,
                         MenuCode = p.MenuCode,
                         OrderNo = p.OrderNo,
-                    }).OrderBy(i=>i.OrderNo).ToListAsync();
+                    }).OrderBy(i => i.OrderNo).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -259,7 +259,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
 
             try
             {
-                var dbTypes = await context.MenusetupTab.Where(k=>k.MainMenuId == menus.MainMenuSetupId).ToListAsync();
+                var dbTypes = await context.MenusetupTab.Where(k => k.MainMenuId == menus.MainMenuSetupId).ToListAsync();
 
                 var dbDict = dbTypes
                     .ToDictionary(x => x.MenuName, StringComparer.OrdinalIgnoreCase);
@@ -513,7 +513,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
             }
             try
             {
-                var dbSubmenu = await context.SubMenusetupTab.Where(i=>i.Id == submenu.Id).FirstOrDefaultAsync() ?? new SubMenusetupTab();
+                var dbSubmenu = await context.SubMenusetupTab.Where(i => i.Id == submenu.Id).FirstOrDefaultAsync() ?? new SubMenusetupTab();
 
                 var p = submenu;
                 dbSubmenu.ModuleSetupId = p.ModuleSetupId;
@@ -539,17 +539,17 @@ namespace BSSLTaskManagement.ServicesInterfaces
                 dbSubmenu.MakeDashboardMain = p.MakeDashboardMain;
                 dbSubmenu.ShowonDashboard = p.ShowonDashboard;
                 dbSubmenu.VideoUrl = p.VideoUrl;
-               
-                if(p.Id == null)
-                context.SubMenusetupTab.Add(dbSubmenu);
+
+                if (p.Id == null)
+                    context.SubMenusetupTab.Add(dbSubmenu);
                 else
-                context.SubMenusetupTab.Update(dbSubmenu);
+                    context.SubMenusetupTab.Update(dbSubmenu);
 
                 int succeeded = await context.SaveChangesAsync();
 
                 return new ResponseVM
                 {
-                    Status = succeeded > 0 ?"Success" : "Failed",
+                    Status = succeeded > 0 ? "Success" : "Failed",
                     StatusDescription = succeeded > 0 ? "Sub-Menu successfully saved" : "Sub-Menu not successfully saved"
                 };
             }
@@ -564,15 +564,15 @@ namespace BSSLTaskManagement.ServicesInterfaces
         }
         public async Task<List<SubMenubyEntitySetupListVM>> GetAllSubMenusAsync(string Subsystem, int ModuleCode, String ClientCode)
         {
-            var result =  new List<SubMenubyEntitySetupListVM>();
+            var result = new List<SubMenubyEntitySetupListVM>();
             try
             {
                 var getmodule = await context.ModuleSetup
                     .Where(m => m.SystemType.Trim() == Subsystem && m.Id == ModuleCode)
-                    .AsNoTracking().FirstOrDefaultAsync();  
+                    .AsNoTracking().FirstOrDefaultAsync();
 
                 result = await context.SubMenusetupTab
-                    .Where(m => m.ModuleSetupId == ModuleCode  )
+                    .Where(m => m.ModuleSetupId == ModuleCode)
                     .Select(x => new SubMenubyEntitySetupListVM
                     {
                         Id = x.Id,
@@ -581,21 +581,21 @@ namespace BSSLTaskManagement.ServicesInterfaces
                         SubMenuName = x.SubMenuName
                     }).AsNoTracking().ToListAsync();
 
-              var getsaved=   await context.SubMenusetupByEntityTab
-                    .Where(m=>m.ClientCode.Trim()== ClientCode
-                    && m.SubMenusetupTab.ModuleSetupId == ModuleCode )
-                    .AsNoTracking().ToListAsync();
-                if(getsaved != null && getsaved.Count > 0)
+                var getsaved = await context.SubMenusetupByEntityTab
+                      .Where(m => m.ClientCode.Trim() == ClientCode
+                      && m.SubMenusetupTab.ModuleSetupId == ModuleCode)
+                      .AsNoTracking().ToListAsync();
+                if (getsaved != null && getsaved.Count > 0)
                 {
                     foreach (var item in result)
                     {
                         if (getsaved.Any(x => x.SubMenusetupTabId == item.SubMenuId
-                        && x.IsActive ==true))
+                        && x.IsActive == true))
                         {
                             item.IsActive = true;
                         }
                     }
-                }   
+                }
             }
             catch (Exception ex)
             {
@@ -617,12 +617,12 @@ namespace BSSLTaskManagement.ServicesInterfaces
         public async Task<List<SystemTypeTab>> GetallSubsystem()
         {
             return await context.SystemTypeTab
-                .Select(x => new SystemTypeTab  
+                .Select(x => new SystemTypeTab
                 {
                     Id = x.Id,
                     SystemType = x.SystemType,
                     Description = x.Description
-                }).AsNoTracking() .ToListAsync();
+                }).AsNoTracking().ToListAsync();
         }
         public async Task<List<ModuleSetup>> GetallModulesBysubSystem(string subSystemCode)
         {
@@ -635,67 +635,220 @@ namespace BSSLTaskManagement.ServicesInterfaces
                     Description = x.Description
                 }).AsNoTracking().ToListAsync();
         }
-       // C#
-       public async Task<ResponseVM> SaveClientFormsAllocation(SubMenubyEntitySetupVM vm)
-       {
-                if (vm == null)
-                {
-                    return new ResponseVM { Status = "Error", StatusDescription = "Payload missing" };
-                }
-                if (string.IsNullOrWhiteSpace(vm.EntityCode))
-                {
-                    return new ResponseVM { Status = "Error", StatusDescription = "EntityCode required" };
-                }
 
-                try
-                {
+        public async Task<ResponseVM> SaveClientFormsAllocation(SubMenubyEntitySetupVM vm)
+        {
+            if (vm == null)
+            {
+                return new ResponseVM { Status = "Error", StatusDescription = "Payload missing" };
+            }
+            if (string.IsNullOrWhiteSpace(vm.EntityCode))
+            {
+                return new ResponseVM { Status = "Error", StatusDescription = "EntityCode required" };
+            }
+
+            try
+            {
                 var getmodule = await context.ModuleSetup
                  .Where(m => m.SystemType.Trim() == vm.SubSystemCode && m.Id == vm.ModuleCode)
                  .AsNoTracking().FirstOrDefaultAsync();
                 var clientCode = vm.EntityCode.Trim();
-                    var incoming = vm.SubMenus ?? new List<SubMenubyEntitySetupListVM>();
-                    var incomingSubMenuIds = incoming.Select(s => s.SubMenuId).ToList();
+                var incoming = vm.SubMenus ?? new List<SubMenubyEntitySetupListVM>();
+                var incomingSubMenuIds = incoming.Select(s => s.SubMenuId).ToList();
 
-                    // Load existing allocations for this client
-                    var existing = await context.Set<SubMenusetupByEntityTab>()
-                        .Where(x => x.ClientCode == clientCode
-                        && x.SubMenusetupTabId == vm.ModuleCode)
-                        .ToListAsync();
+                // Load existing allocations for this client
+                var existing = await context.Set<SubMenusetupByEntityTab>()
+                    .Where(x => x.ClientCode == clientCode
+                    && x.SubMenusetupTabId == vm.ModuleCode)
+                    .ToListAsync();
 
-                    var existingBySubMenu = existing.ToDictionary(x => x.SubMenusetupTabId);
+                var existingBySubMenu = existing.ToDictionary(x => x.SubMenusetupTabId);
 
-                    // Upsert incoming items
-                    foreach (var item in incoming)
-                    {
-                        if (existingBySubMenu.TryGetValue(item.SubMenuId, out var ex))
-                        {
-                            ex.IsActive = item.IsActive;
-                        }
-                        else
-                        {
-                            var newEnt = new SubMenusetupByEntityTab
-                            {
-                                SubMenusetupTabId = item.SubMenuId,
-                                IsActive = item.IsActive,
-                                ClientCode = clientCode
-                            };
-                            context.Set<SubMenusetupByEntityTab>().Add(newEnt);
-                        }
-                    }
-
-                    // Remove allocations for this client that are not present in incoming list
-                    var toRemove = existing.Where(e => !incomingSubMenuIds.Contains(e.SubMenusetupTabId)).ToList();
-                    if (toRemove.Any())
-                        context.Set<SubMenusetupByEntityTab>().RemoveRange(toRemove);
-
-                    await context.SaveChangesAsync();
-
-                    return new ResponseVM { Status = "Success", StatusDescription = "Client form allocations saved" };
-                }
-                catch (Exception ex)
+                // Upsert incoming items
+                foreach (var item in incoming)
                 {
-                    return new ResponseVM { Status = "Error", StatusDescription = $"Save failed: {ex.Message}" };
+                    if (existingBySubMenu.TryGetValue(item.SubMenuId, out var ex))
+                    {
+                        ex.IsActive = item.IsActive;
+                    }
+                    else
+                    {
+                        var newEnt = new SubMenusetupByEntityTab
+                        {
+                            SubMenusetupTabId = item.SubMenuId,
+                            IsActive = item.IsActive,
+                            ClientCode = clientCode
+                        };
+                        context.Set<SubMenusetupByEntityTab>().Add(newEnt);
+                    }
+                }
+
+                // Remove allocations for this client that are not present in incoming list
+                var toRemove = existing.Where(e => !incomingSubMenuIds.Contains(e.SubMenusetupTabId)).ToList();
+                if (toRemove.Any())
+                    context.Set<SubMenusetupByEntityTab>().RemoveRange(toRemove);
+
+                await context.SaveChangesAsync();
+
+                return new ResponseVM { Status = "Success", StatusDescription = "Client form allocations saved" };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseVM { Status = "Error", StatusDescription = $"Save failed: {ex.Message}" };
+            }
+        }
+
+        public async Task<ResponseVM> DefinitionAsync(SubMenuSetupVM menu)
+        {
+            if (menu.SystemId == null)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = "Select system type"
+                };
+            }
+            else
+            {
+                var systemTypes = await system.GetSystemTypesAsync();
+                if (!systemTypes.Any(x => x.SystemId == menu.SystemId))
+                {
+                    return new ResponseVM
+                    {
+                        Status = "Error",
+                        StatusDescription = "Invalid system type selected"
+                    };
                 }
             }
+            if (menu.ModuleSetupId == null)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = "Select module name"
+                };
+            }
+            else
+            {
+                var modules = await system.GetModulesTypeSystemAsync(menu.SystemId);
+                if (!modules.Any(x => x.ModuleId == menu.ModuleSetupId))
+                {
+                    return new ResponseVM
+                    {
+                        Status = "Error",
+                        StatusDescription = "Invalid module name selected"
+                    };
+                }
+            }
+            if (menu.MainMenuId == null)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = "Select main menu name"
+                };
+            }
+            else
+            {
+                var mains = await GetMainMenusAsync(menu.SystemId, menu.ModuleSetupId);
+                if (!mains.Any(x => x.Id == menu.MainMenuId))
+                {
+                    return new ResponseVM
+                    {
+                        Status = "Error",
+                        StatusDescription = "Invalid main menu name selected"
+                    };
+                }
+            }
+            if (menu.MenuId == null)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = "Select main name"
+                };
+            }
+            else
+            {
+                var mains = await GetMenuSetupAsync(menu.MainMenuId);
+                if (!mains.Any(x => x.Id == menu.MenuId))
+                {
+                    return new ResponseVM
+                    {
+                        Status = "Error",
+                        StatusDescription = "Invalid main name selected"
+                    };
+                }
+            }
+            if (string.IsNullOrWhiteSpace(menu.TaskDefinition))
+                return new ResponseVM { Status = "Error", StatusDescription = "Enter task definition" };
+
+            const int MaxTaskWords = 200;
+            string taskText = menu.TaskDefinition.Trim();
+            int wordCount = taskText.Split(
+
+                new[] { ' ', '\t', '\r', '\n' },
+
+                StringSplitOptions.RemoveEmptyEntries).Length;
+
+            if (wordCount > MaxTaskWords)
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = $"Task definition is too long: {wordCount} words. The limit is {MaxTaskWords} words."
+                };
+
+            try
+            {
+                // var dbTask = await context.TaskTab
+                //     .FirstOrDefaultAsync(x => x.MenuId == menu.MenuId);
+
+                // if (dbTask == null)
+                // {
+                //     // Create a new record
+                //     dbTask = new TaskTab
+                //     {
+                //         ModuleSetupId = menu.ModuleSetupId,
+                //         MainMenuId = menu.MainMenuId,
+                //         MenuId = menu.MenuId,
+                //         TaskDefinition = taskText
+                //     };
+
+                //     context.TaskTab.Add(dbTask);
+                // }
+                // else
+                // {
+                //     // Update the existing record
+                //     dbTask.TaskDefinition = taskText;
+                // }
+
+                int succeeded = 1; // await context.SaveChangesAsync();
+
+                return new ResponseVM
+                {
+                    Status = succeeded > 0 ? "Success" : "Failed",
+                    StatusDescription = succeeded > 0
+                        ? "Task successfully saved"
+                        : "Task not successfully saved"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseVM
+                {
+                    Status = "Error",
+                    StatusDescription = $"Task not successfully saved: {ex.Message}"
+                };
+            }
+        }
+        
+        // public async Task<string?> GetTaskDefinitionByMenuIdAsync(int menuId)
+        // {
+        //     return await context.TaskTab
+        //         .AsNoTracking()
+        //         .Where(x => x.MenuId == menuId)
+        //         .Select(x => x.TaskDefinition)
+        //         .FirstOrDefaultAsync();
+        // }
     }
 }

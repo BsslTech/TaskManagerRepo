@@ -1,0 +1,276 @@
+﻿@page
+@model BSSLTaskManagement.Pages.Menu.DefinitionModel
+
+<form method="post" id="TaskDefinitionForm">
+<main class="app-main">
+
+    <input type="hidden" asp-for="definitionForm.Id" id="hiddenId" />
+    <input type="hidden" asp-for="definitionForm.SystemId" id="systemTypeHidden" />
+    <input type="hidden" asp-for="definitionForm.ModuleSetupId" id="moduleHidden" />
+    <input type="hidden" asp-for="definitionForm.MainMenuId" id="mainMenuHidden" />
+    <input type="hidden" asp-for="definitionForm.MenuId" id="menuHidden" />
+
+    <!-- Header -->
+    <div class="app-content-header">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-6">
+                    <h3 class="mb-0">Task Definition</h3>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-end">
+                        <li class="breadcrumb-item"><a href="#">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Task Definition</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="app-content">
+        <div class="container-fluid">
+            <div class="card card-primary card-outline mb-4">
+                <div class="card-body">
+
+                    @* @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    } *@
+
+                    <!-- Row 1: System Type, Module -->
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <label for="systemType" class="form-label req">System Type *</label>
+                            <select class="form-control form-select border-primary" id="systemType">
+                                <option value="">--Select System Type--</option>
+                                @foreach (var item in Model.SystemTypeList)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="module" class="form-label req">Module *</label>
+                            <select class="form-control form-select border-primary" id="module" disabled>
+                                <option value="">--Select Module--</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Main Menu, Menu -->
+                    <div class="row mt-3">
+                        <div class="col-sm-6">
+                            <label for="mainMenu" class="form-label req">Main Menu *</label>
+                            <select class="form-control form-select border-primary" id="mainMenu" disabled>
+                                <option value="">--Select Main Menu--</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="menuValue" class="form-label req">Menu *</label>
+                            <select class="form-control form-select border-primary" id="menuValue" disabled>
+                                <option value="">--Select Menu--</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Task Definition -->
+                    <div class="row mt-4">
+                        <div class="col-sm-12">
+                            <h4>Task Definition</h4>
+                            <textarea id="txtTaskDefinition" name="definitionForm.TaskDefinition"
+                                      rows="4" class="form-control"></textarea>
+                        </div>
+                    </div>
+
+
+                    <!-- Buttons -->
+                    <div class="mt-3 mb-2">
+    <button type="button" class="btn btn-success" id="saveBtn">Save</button>
+    <button type="button" class="btn btn-warning" id="refreshBtn">Refresh</button>
+    <button type="button" class="btn btn-primary" id="viewTaskBtn">View Task</button>
+</div>
+
+<div id="statusMessage" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const baseUrl = "@Url.Page("/Menu/Definition")";
+
+    const form       = document.getElementById("TaskDefinitionForm");
+    const systemType = document.getElementById("systemType");
+    const module     = document.getElementById("module");
+    const mainMenu   = document.getElementById("mainMenu");
+    const menuValue       = document.getElementById("menuValue");
+    const taskText   = document.getElementById("txtTaskDefinition");
+    const statusBox  = document.getElementById("statusMessage");
+
+    const systemHidden   = document.getElementById("systemTypeHidden");
+    const moduleHidden   = document.getElementById("moduleHidden");
+    const mainMenuHidden = document.getElementById("mainMenuHidden");
+    const menuHidden     = document.getElementById("menuHidden");
+
+    const saveBtn     = document.getElementById("saveBtn");
+    const refreshBtn  = document.getElementById("refreshBtn");
+    const viewTaskBtn = document.getElementById("viewTaskBtn");
+
+    // function showMessage(text, type) {
+    //     statusBox.className = "alert alert-" + type;
+    //     statusBox.textContent = text;
+    // }
+
+    function clearMessage() {
+        statusBox.className = "";
+        statusBox.textContent = "";
+    }
+
+    function resetSelect(select, placeholder, hidden) {
+        select.innerHTML = "";
+        select.add(new Option(placeholder, ""));
+        select.disabled = true;
+        if (hidden) hidden.value = "";
+    }
+
+    async function loadOptions(url, select, placeholder) {
+        select.innerHTML = "";
+        select.add(new Option(placeholder, ""));
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const items = await response.json();
+            items.forEach(i => select.add(new Option(i.text, i.value)));
+            select.disabled = false;
+        } catch (err) {
+            console.error("Failed to load options from " + url, err);
+            // showMessage("Could not load options. Check the console.", "danger");
+        }
+    }
+
+    // ─── Cascading dropdowns ──────────────────────────────────────
+
+    systemType.addEventListener("change", function () {
+        systemHidden.value = this.value;
+        resetSelect(module, "--Select Module--", moduleHidden);
+        resetSelect(mainMenu, "--Select Main Menu--", mainMenuHidden);
+        resetSelect(menuValue, "--Select Menu--", menuHidden);
+        clearMessage();
+        if (!this.value) return;
+
+        loadOptions(`${baseUrl}?handler=ModulesBySystem&systemId=${this.value}`,
+                    module, "--Select Module--");
+    });
+
+    module.addEventListener("change", function () {
+        moduleHidden.value = this.value;
+        resetSelect(mainMenu, "--Select Main Menu--", mainMenuHidden);
+        resetSelect(menuValue, "--Select Menu--", menuHidden);
+        if (!this.value) return;
+
+        loadOptions(`${baseUrl}?handler=MainMenusByModule&systemId=${systemType.value}&moduleId=${this.value}`,
+                    mainMenu, "--Select Main Menu--");
+    });
+
+    mainMenu.addEventListener("change", function () {
+        mainMenuHidden.value = this.value;
+        resetSelect(menuValue, "--Select Menu--", menuHidden);
+        if (!this.value) return;
+
+        loadOptions(`${baseUrl}?handler=MenusByMainMenu&mainMenuId=${this.value}`,
+                    menuValue, "--Select Menu--");
+    });
+
+    menuValue.addEventListener("change", function () {
+        menuHidden.value = this.value;
+        clearMessage();
+    });
+
+    // ─── Save ─────────────────────────────────────────────────────
+
+    saveBtn.addEventListener("click", async function () {
+        if (!menuValue.value) {
+            console.log("Please select a menu first.", "warning");
+            return;
+        }
+        if (!taskText.value.trim()) {
+            console.log("Task definition cannot be empty.", "warning");
+            return;
+        }
+
+        try {
+            console.log(`form: ${form}`);
+            const response = await fetch(`${baseUrl}?handler=Save`, {
+                method: "POST",
+                body: new FormData(form)
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+
+            const result = await response.json();
+            console.log(result.statusDescription,
+                        result.status);
+                Swal.fire({
+                    icon: "success",
+                    title: result.status,
+                    text: result.statusDescription
+                });
+        } catch (err) {
+            console.error("Save failed", err);
+            // showMessage("Save failed. Check the console.", "danger");
+        }
+    });
+
+    // ─── Refresh ──────────────────────────────────────────────────
+
+    refreshBtn.addEventListener("click", function () {
+        systemType.value = "";
+        systemHidden.value = "";
+        resetSelect(module, "--Select Module--", moduleHidden);
+        resetSelect(mainMenu, "--Select Main Menu--", mainMenuHidden);
+        resetSelect(menuValue, "--Select Menu--", menuHidden);
+        taskText.value = "";
+        clearMessage();
+    });
+
+    // ─── View Task ────────────────────────────────────────────────
+
+    viewTaskBtn.addEventListener("click", async function () {
+        if (!menuValue.value) {
+            console.log("Please select a menu first.", "warning");
+            return;
+        }
+
+        try {
+            const response = await fetch(`${baseUrl}?handler=TaskByMenu&menuId=${menuValue.value}`);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+
+            const data = await response.json();
+            if (data.taskDefinition) {
+                taskText.value = data.taskDefinition;
+                console.log("Showing saved task.", "info");
+            } else {
+                taskText.value = "";
+                console.log("No task definition is saved for this menu yet.", "info");
+            }
+        } catch (err) {
+            console.error("View task failed", err);
+            // showMessage("Could not load the task. Check the console.", "danger");
+        }
+    });
+});
+</script>

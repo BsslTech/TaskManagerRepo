@@ -1,0 +1,222 @@
+﻿@page
+@model BSSLTaskManagement.Pages.Menu.AssignTaskToStaffModel
+
+@{
+    ViewData["Title"] = "Assign Task to Staff";
+}
+
+<form method="post">
+	<main class="app-main">
+		<div class="app-content-header" style="padding:10px;">
+            <div class="container-fluid">
+                <!--breadcrumb start-->
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Assign Task to Staff</h3>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item" style="padding:5px;"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page" style="padding:5px;">Assign Task to Staff</li>
+                        </ol>
+                    </div>
+                </div>
+                <!--breadcrumb end-->
+            </div>
+		</div>
+
+        <!--begin::Header-->
+        <div class="app-content">
+            <!--begin::Container-->
+            <div class="container-fluid">
+                <!--end::Header-->
+                <!--begin::Form-->
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- card start -->
+                        <div class="card mb-3">
+                            <!--begin::Body-->
+                            <div class="card-body">
+                                <!-- Hidden fields — dropdowns write into these on change -->
+                                @* <input type="hidden" id="hiddenId" />
+                                <input type="hidden" id="systemTypeHidden" />
+                                <input type="hidden" id="moduleHidden" />
+                                <input type="hidden" id="mainMenuHidden" />
+                                <input type="hidden" id="menuHidden" /> *@
+
+                                <!-- ROW 1 - System Type and Module Name -->
+                                <div class="row mb-3">
+
+                                    <!-- System Type — dropdown -->
+                                    <div class="col-sm-6">
+                                        <label for="systemTypeId" class="form-label req">System Type Name</label>
+                                        <select class="form-control form-select border-primary"
+                                        id="systemTypeId"
+                                        onchange="onSystemTypeChange()">
+                                            <option value="">--Select System Type--</option>
+                                            @foreach (var item in Model.SystemTypeList)
+                                            {
+                                                <option value="@item.Value">@item.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <!-- Module Name — dropdown -->
+                                    <div class="col-sm-6">
+                                        <label for="moduleName" class="form-label req">Module Name</label>
+                                        <select class="form-control form-select border-primary" disabled
+                                        id="moduleName"
+                                        onchange="onModuleChange()">
+                                            <option value="">--Select Module Name--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- ROW 2 - Main Menu and Menu Name -->
+                                <div class="row row2 mb-3">
+                                    <!-- Main Menu Name — dropdown -->
+                                    <div class="col-sm-6">
+                                        <label for="mainMenuName" class="form-label req">Main Menu Name</label>
+                                        <select class="form-control form-select border-primary" disabled
+                                        id="mainMenuName"
+                                        onchange="onMainMenuChange()">
+                                            <option value="">--Select Main Menu--</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Menu Name — dropdown -->
+                                    <div class="col-sm-6">
+                                        <label for="menuName" class="form-label req">Menu Name</label>
+                                        <select class="form-control form-select border-primary" id="menuName" disabled>
+                                            <option value="">--Select Menu Name--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- buttons -->
+                                <div class="mt-3 mb-2">
+                                    <button type="button" class="btn btn-success text-light">Save</button>
+                                    <button type="button" class="btn btn-warning" href="">Refresh</button>
+                                    <button type="button" class="btn btn-primary">View Task</button>
+                                    <button type="button" class="btn btn-primary">
+                                        @* <i class="fa fa-plus"> *@
+                                        Add Row</button>
+                                </div>
+
+                                <div id="">
+                                    <table
+                                    style="width:100%"
+                                    class="table table-bordered display nowrap table-striped"
+                                    id=""
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">S/N</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Staff Name</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Task</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Start Date</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">End Date</th>
+                                                @* <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">action</th> *@
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="">
+                                            @for (int i = 0; i < 4; i++)
+                                            {
+                                                @* var currentItem = Model.StaffTaskList[i]; *@
+                                                <tr id="row_@i">
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;">
+                                                        @(i + 1)
+                                                    </td>
+                                                    <td style="width:250px;text-align:left;padding:10px;border:1px solid lightgrey;">
+                                                        <div style="position:relative;">
+                                                            <input type="text"
+                                                                id="staffName"
+                                                                class="form-control border-primary" />
+                                                            <button
+                                                                class="btn btn-outline-primary"
+                                                                type="button"
+                                                                @* onclick="SearchSystemMenu()" *@
+                                                                title="Search Staff Name"
+                                                                style="
+                                                                    position:absolute;
+                                                                    right:4px;
+                                                                    top:50%;
+                                                                    transform:translateY(-50%);
+                                                                    padding:5px 8px;
+                                                                    border:none;
+                                                                    z-index:2;">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+
+                                                        </div>
+                                                    </td>
+
+                                                    <td style="text-align:left;padding:10px;border:1px solid lightgrey;">
+                                                        <div style="position:relative;">
+                                                            <input type="text"
+                                                                id="staffTask"
+                                                                class="form-control border-primary" />
+                                                            <button
+                                                                class="btn btn-outline-primary"
+                                                                type="button"
+                                                                @* onclick="SearchSystemMenu()" *@
+                                                                title="Search Staff Task"
+                                                                style="
+                                                                    position:absolute;
+                                                                    right:4px;
+                                                                    top:50%;
+                                                                    transform:translateY(-50%);
+                                                                    padding:5px 8px;
+                                                                    border:none;
+                                                                    z-index:2;">
+                                                                <i class="fa fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+
+                                                    <td style="width:80px;text-align:left;padding:10px;border:1px solid lightgrey;">
+                                                        <input type="date"
+                                                            id="startDate"
+                                                            class="form-control border-primary"
+                                                            style="color-scheme: light;" />
+                                                    </td>
+
+                                                    <td style="width:80px;text-align:left;padding:10px;border:1px solid lightgrey;">
+                                                        <input type="date"
+                                                            id="endDate"
+                                                            class="form-control border-primary"
+                                                            style="color-scheme: light;" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- buttons -->
+                                <div class="mt-3" style="margin-bottom:2%">
+                                    <button type="button" class="btn btn-success text-light">Save</button>
+                                    <button type="button" class="btn btn-warning">Refresh</button>
+                                    <button type="button" class="btn btn-primary">View Task</button>
+                                    <button type="button" class="btn btn-primary">
+                                        @* <i class="fa fa-plus"> *@
+                                        Add Row</button>
+                                </div>
+                            </div>
+
+                        </div>
+                        <!-- END FORM SECTION -->
+                        
+
+                    </div>
+                </div>
+            </div>
+        </div>
+	</main>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/AssignTaskToStaff.js" asp-append-version="true"></script>
+}

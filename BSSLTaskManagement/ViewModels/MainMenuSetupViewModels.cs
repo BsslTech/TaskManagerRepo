@@ -9,8 +9,8 @@ namespace BSSLTaskManagement.ViewModels
     {
         public class MainMenuDefVM
         {
-                public int? SystemTypeTabId { get; set; }
-                public int? ModuleSetupId { get; set; }
+            public int? SystemTypeTabId { get; set; }
+            public int? ModuleSetupId { get; set; }
             public List<MainMenuSetupVM> MainMenuSetup { get; set; } = [];
         }
         public class MainMenuSetupVM
@@ -93,6 +93,7 @@ namespace BSSLTaskManagement.ViewModels
             public string? FormNameHeader { get; set; }
 
             public string? VideoUrl { get; set; }
+            public string? TaskDefinition { get; set; }
         }
         public class SubMenuSetupListVM
         {
@@ -120,8 +121,6 @@ namespace BSSLTaskManagement.ViewModels
             public int ModuleCode { get; set; }
             public string SubSystemCode { get; set; }
             public List<SubMenubyEntitySetupListVM> SubMenus { get; set; } = new List<SubMenubyEntitySetupListVM>();
-
-
         }
     }
 }
