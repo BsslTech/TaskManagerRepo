@@ -31,6 +31,10 @@ public class TaskAssignTab
 
     public bool TaskStatus { get; set; }
 
+    public string AssignedBy { get; set; } = string.Empty;
+    public string ModifiedBy { get; set; } = string.Empty;
+    public DateTime? ModifiedDate { get; set; }
+
     public MenusetupTab? MenusetupTab { get; set; }
 
     public StaffTab? StaffTab { get; set; }
