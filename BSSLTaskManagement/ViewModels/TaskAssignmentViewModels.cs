@@ -8,7 +8,7 @@ public class TaskAssignmentViewModels
         public int? ModuleId { get; set; }
         public int? MainMenuId { get; set; }
         public int? MenuId { get; set; }
-        public DateTime AssignedDate { get; set; }
+        public DateTime AssignedDate { get; set; } = DateTime.Now;
         public string TaskReferenceNumber { get; set; } = string.Empty;
         public string AssignedBy { get; set; } = string.Empty;
         public List<AssignTaskVM> TaskAssignList { get; set; } = [];

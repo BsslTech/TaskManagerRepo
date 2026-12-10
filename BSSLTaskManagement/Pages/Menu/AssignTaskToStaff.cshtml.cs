@@ -1,20 +1,34 @@
+using BSSLTaskManagement.ServicesInterfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using BSSLTaskManagement.ServicesInterfaces;
 using static BSSLTaskManagement.ViewModels.MainMenuSetupViewModels;
 using static BSSLTaskManagement.ViewModels.SystemViewModels;
+using static BSSLTaskManagement.ViewModels.TaskAssignmentViewModels;
+using static TaskManagement.IdentityLib;
 
 namespace BSSLTaskManagement.Pages.Menu;
 
-public class AssignTaskToStaffModel(ISystemSerivces systemServices, IMainMenuSetupServices mainMenuServices) : PageModel
+public class AssignTaskToStaffModel(ISystemSerivces systemServices, IMainMenuSetupServices mainMenuServices, UserManager<TaskIdentityUser> userManager) : PageModel
 {
 	private readonly ISystemSerivces _systemServices = systemServices;
 	private readonly IMainMenuSetupServices _mainMenuServices = mainMenuServices;
+	private readonly UserManager<TaskIdentityUser> _userManager = userManager;
 	public List<SelectListItem> SystemTypeList { get; set; } = [];
-	public async Task OnGetAsync()
+	[BindProperty]
+	public TaskDetailsVM TaskDetails { get; set; } = new();
+    public async Task OnGetAsync()
 	{
-		await LoadSystemTypesAsync();
+		var user = await _userManager.GetUserAsync(User);
+	 var now = DateTime.Now;
+		TaskDetails = new TaskDetailsVM
+		{
+			AssignedBy = user?.Email ?? "",
+			AssignedDate = now,
+			TaskReferenceNumber = $"TASK/{now:yyyyMMdd}/{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}"
+        };
+        await LoadSystemTypesAsync();
 	}
 
 	// fetches the system types from the database and saves them in the SystemTypeList property
