@@ -6,7 +6,7 @@ using static TaskManagement.IdentityLib;
 
 namespace TaskManagement
 {
-    public class TaskDbContext: IdentityDbContext
+    public class TaskDbContext : IdentityDbContext
     {
         public TaskDbContext()
         {
@@ -23,44 +23,44 @@ namespace TaskManagement
 
         public DbSet<TaskIdentityUser> TaskIdentityUsers { get; set; }
         public DbSet<TaskIdentityRole> TaskIdentityRoles { get; set; }
-        public  DbSet<AssignTaskTab> AssignTaskTab { get; set; }
+        public DbSet<AssignTaskTab> AssignTaskTab { get; set; }
 
-        public  DbSet<Curtab> Curtab { get; set; }
+        public DbSet<Curtab> Curtab { get; set; }
 
-        public  DbSet<LicenseTab> LicenseTab { get; set; }
+        public DbSet<LicenseTab> LicenseTab { get; set; }
 
-        public  DbSet<MainMenu> MainMenu { get; set; }
+        public DbSet<MainMenu> MainMenu { get; set; }
 
-        public  DbSet<MenuAccessTab> MenuAccessTab { get; set; }
+        public DbSet<MenuAccessTab> MenuAccessTab { get; set; }
 
-        public  DbSet<MenusetupTab> MenusetupTab { get; set; }
+        public DbSet<MenusetupTab> MenusetupTab { get; set; }
 
-        public  DbSet<ModuleSetup> ModuleSetup { get; set; }
+        public DbSet<ModuleSetup> ModuleSetup { get; set; }
 
-        public  DbSet<OtpDetail> OtpDetails { get; set; }
+        public DbSet<OtpDetail> OtpDetails { get; set; }
 
-        public  DbSet<ProjectSubCategoryTab> ProjectSubCategoryTabs { get; set; }
+        public DbSet<ProjectSubCategoryTab> ProjectSubCategoryTabs { get; set; }
 
-        public  DbSet<ProjectTab> ProjectTabs { get; set; }
+        public DbSet<ProjectTab> ProjectTabs { get; set; }
 
-        public  DbSet<StaffTab> StaffTab { get; set; }
+        public DbSet<StaffTab> StaffTab { get; set; }
 
-        public  DbSet<SubMenusetupTab> SubMenusetupTab { get; set; }
+        public DbSet<SubMenusetupTab> SubMenusetupTab { get; set; }
 
-        public  DbSet<SubMenusetupTabBack> SubMenusetupTabBacks { get; set; }
+        public DbSet<SubMenusetupTabBack> SubMenusetupTabBacks { get; set; }
 
-        public  DbSet<SystemDefTab> SystemDefTab { get; set; }
+        public DbSet<SystemDefTab> SystemDefTab { get; set; }
 
-        public  DbSet<SystemMenuTab> SystemMenuTab { get; set; }
+        public DbSet<SystemMenuTab> SystemMenuTab { get; set; }
 
-        public  DbSet<SystemSubMenuTab> SystemSubMenuTab { get; set; }
+        public DbSet<SystemSubMenuTab> SystemSubMenuTab { get; set; }
 
-        public  DbSet<SystemTypeTab> SystemTypeTab { get; set; }
-        public  DbSet<TwoFactorTab> TwoFactorTab { get; set; }
-        public  DbSet<ClientTab> ClientTab { get; set; }
-        public  DbSet<CountryTab> CountryTab { get; set; }
-        public  DbSet<StateTab> StateTab { get; set; }
-        public  DbSet<LgaTab> LgaTab { get; set; }
+        public DbSet<SystemTypeTab> SystemTypeTab { get; set; }
+        public DbSet<TwoFactorTab> TwoFactorTab { get; set; }
+        public DbSet<ClientTab> ClientTab { get; set; }
+        public DbSet<CountryTab> CountryTab { get; set; }
+        public DbSet<StateTab> StateTab { get; set; }
+        public DbSet<LgaTab> LgaTab { get; set; }
         public DbSet<SubMenusetupByEntityTab> SubMenusetupByEntityTab { get; set; }
         public DbSet<TaskAssignTab> TaskAssignTab { get; set; }
 
@@ -270,5 +270,6 @@ namespace TaskManagement
         //}
 
         //partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+        
     }
 }
