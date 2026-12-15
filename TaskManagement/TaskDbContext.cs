@@ -270,6 +270,5 @@ namespace TaskManagement
         //}
 
         //partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
-        
     }
 }
