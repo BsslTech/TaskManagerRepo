@@ -120,7 +120,7 @@
 	</main>
 </form>
 
-@* <-- system menu modal --> *@
+@* <-- system menu search modal --> *@
 <div class="modal" id="systemMenuDropdownSearchModal" tabindex="-1"
     aria-labelledby="systemMenuDropdownSearchModalLabel" aria-hidden="true">
 
@@ -186,7 +186,7 @@
     </div>
 </div>
 
-@* <-- sub system menu modal --> *@
+@* <-- sub system menu search modal --> *@
 <div class="modal" id="subSystemMenuDropdownSearchModal" tabindex="-1"
     aria-labelledby="subSystemMenuDropdownSearchModalLabel" aria-hidden="true">
 
@@ -225,23 +225,6 @@
                         </thead>
 
                         <tbody id="subSystemMenuDropdownSearchTableBody">
-                            @for (int i = 0; i < Model.SubSystemDropdownMenuList.Count; i++)
-                            {
-                                <tr class="subSystemMenuDropdownSearchItem"
-                                    data-id="@Model.SubSystemDropdownMenuList[i].Id"
-                                    style="cursor:pointer;">
-
-                                    <td>
-                                        <button type="button"
-                                        class="btn btn-primary btn-sm subSelectSystemMenuDropdownBtn">
-                                            Select
-                                        </button>
-                                    </td>
-                                    <td>@Model.SubSystemDropdownMenuList[i].Code</td>
-                                    <td>@Model.SubSystemDropdownMenuList[i].Description</td>
-
-                                </tr>
-                            }
                         </tbody>
                     </table>
 
