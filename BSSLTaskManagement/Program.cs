@@ -109,15 +109,15 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Always sign out and redirect to Login when application root is accessed
-//app.MapGet("/", async context =>
-//{
-//    // Clear existing authentication cookie
-//    await context.SignOutAsync(IdentityConstants.ApplicationScheme);
+// // Always sign out and redirect to Login when application root is accessed
+// app.MapGet("/", async context =>
+// {
+//     // Clear existing authentication cookie
+//     await context.SignOutAsync(IdentityConstants.ApplicationScheme);
 
-//    // Redirect to Login page
-//    context.Response.Redirect("/Identity/Account/Login");
-//});
+//     // Redirect to Login page
+//     context.Response.Redirect("/Identity/Account/Login");
+// });
 app.MapRazorPages();
 app.MapControllers();
 app.Run();

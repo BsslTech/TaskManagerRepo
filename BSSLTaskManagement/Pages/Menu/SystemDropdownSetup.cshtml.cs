@@ -5,7 +5,7 @@ using static BSSLTaskManagement.ViewModels.SystemViewModels;
 
 namespace BSSLTaskManagement.Pages.Menu;
 
-public class SystemDropdownSetup(ISystemSerivces system) : PageModel
+public class SystemDropdownSetupModel(ISystemSerivces system) : PageModel
 {
 	[BindProperty]
 	public List<SystemDropDownVM> SystemDropdownSubMenu { get; set; } = [];
