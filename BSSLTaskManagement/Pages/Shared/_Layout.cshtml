@@ -1,28 +1,40 @@
-﻿@inject TaskManagement.TaskDbContext _taskContext
+@inject TaskManagement.TaskDbContext _taskContext
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.EntityFrameworkCore
 @using static TaskManagement.IdentityLib
 @inject SignInManager<TaskIdentityUser> SignInManager
 @inject UserManager<TaskIdentityUser> UserManager
 @inject RoleManager<TaskIdentityRole> roleManager
-@{
 
-    var getUseRrole = "";
-    var curUser = new TaskIdentityUser(); IList<string> currole = [];
-    var getCurUser = new TaskIdentityUser();
+@{
+    string getUseRrole = "";
+    TaskIdentityUser? curUser = null;
+    IList<string> currole = [];
+
     if (SignInManager.IsSignedIn(User))
     {
         curUser = await UserManager.GetUserAsync(User);
-        currole = await UserManager.GetRolesAsync(curUser);
-        getCurUser = await _taskContext.TaskIdentityUsers.FirstOrDefaultAsync(m => m.UserName == User.Identity.Name);
 
-        if (currole != null)
+        if (curUser != null)
         {
-            var rolem = await roleManager.FindByNameAsync(currole[0]);
-
-            if (currole != null)
+            foreach (var prop in curUser.GetType().GetProperties())
             {
-                getUseRrole = rolem.Id.ToString();
+                var value = prop.GetValue(curUser);
+
+                System.Diagnostics.Debug.WriteLine(
+                    $"{prop.Name}: {value}"
+                );
+            }
+            currole = await UserManager.GetRolesAsync(curUser);
+
+            if (currole.Count > 0)
+            {
+                var rolem = await roleManager.FindByNameAsync(currole[0]);
+
+                if (rolem != null)
+                {
+                    getUseRrole = rolem.Id.ToString();
+                }
             }
         }
     }
@@ -258,7 +270,7 @@
                             <img src="~/dist/assets/img/user2-160x160.jpg"
                                  class="user-image rounded-circle shadow"
                                  alt="User Image" />
-                            <span class="d-none d-md-inline">Alexander Pierce</span>
+                            <span class="d-none d-md-inline">@curUser.FullName</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                             <!--begin::User Image-->
@@ -267,8 +279,9 @@
                                      class="rounded-circle shadow"
                                      alt="User Image" />
                                 <p>
-                                    Alexander Pierce - Web Developer
-                                    <small>Member since Nov. 2023</small>
+                                    @curUser.FullName - @curUser.AccountRole
+                                    @* <small>Member since Nov. 2023</small> *@
+                                    <small>Member since @curUser.DateApproved.ToString("dd MMM yyyy")</small>
                                 </p>
                             </li>
                             <!--end::User Image-->
