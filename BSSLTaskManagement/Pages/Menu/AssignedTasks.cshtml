@@ -58,7 +58,7 @@
                                                     <input type="hidden"
                                                         name="TaskReferenceNumber"
                                                         value="@Model.AssignedTasks[i].TaskReferenceNumber" />
-                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
+                                                    <td style="width:5px;text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
                                                         @(i + 1)
                                                     </td>
                                                     <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
@@ -80,7 +80,8 @@
                                                         @(Model.AssignedTasks[i].AcceptTask ? "ACCEPTED" : "NEW")
                                                     </td>
                                                     <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
-                                                        @(Model.AssignedTasks[i].TaskStatus
+                                                        @* @(Model.AssignedTasks[i].TaskStatus *@
+                                                        @(Model.AssignedTasks[i].Completed
                                                             ? "Completed"
                                                             : Model.AssignedTasks[i].AcceptTask
                                                                 ? "On-Going"
