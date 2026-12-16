@@ -40,3 +40,15 @@ Id: 48, Code: PERNELDOTT345, Description: PERSONNEL DATA ENTRY FORM
 Id: 49, Code: LeaveApply, Description: Leave Apply
 Id: 50, Code: EMPRECINPER, Description: Employee Record In Personnel
 Id: 51, Code: VT007, Description: Two-Factor Verification Type
+Id: 52, Code: WFPV, Description: WorkFlow Planning and Vacancy
+Id: 53, Code: EMPOFF, Description: Employer Offboarding
+Id: 54, Code: HRMP, Description: HRM Process
+Id: 55, Code: APPRAISAL, Description: Appraisal
+Id: 60, Code: EMP, Description: Employment Details
+Id: 61, Code: SUCCPLAN, Description: Succesion Planning
+Id: 62, Code: APPSCRN, Description: Application Screening
+Id: 69, Code: NEC-JUN, Description: National Examinations Council
+Id: 70, Code: AG-UK, Description: AGENCY UK
+Id: 71, Code: AG-CAN, Description: AGENCY CANADA
+Id: 72, Code: SEP, Description: Separation Rule
+Id: 73, Code: JVI, Description: Journal Voucher Inquiry
