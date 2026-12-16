@@ -248,7 +248,7 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
                     ModifiedDate = g.ModifiedDate,
 
                     SystemTypeId = g.MenusetupTab.MainMenu.ModuleSetup.SystemTypeTabId,
-                    SystemType = g.MenusetupTab.MainMenu.ModuleSetup.SystemType,
+                    SystemType = g.MenusetupTab.MainMenu.ModuleSetup.SystemTypeTab.Description,
 
                     ModuleSetup = g.MenusetupTab.MainMenu.ModuleSetup.Description,
                     ModuleSetupId = g.MenusetupTab.MainMenu.ModuleSetupId,
