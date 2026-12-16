@@ -1,248 +1,349 @@
+// ─── Helpers ─────────────────────────────────────────────────
+
+function showMessage(text, type) {
+    const box = document.getElementById("statusMessage");
+    if (!box) return;
+    box.className = "alert alert-" + type;
+    box.textContent = text;
+}
+
+function getRows() {
+    return [...document.getElementById("taskBody").rows];
+}
+
+function clearRow(tr) {
+    tr.querySelectorAll("input, textarea").forEach(el => el.value = "");
+}
+
+// Keeps names like TaskDetails.TaskAssignList[2].StaffId in the correct order
+function renumberRows() {
+    getRows().forEach((tr, i) => {
+        tr.id = "row_" + i;
+        tr.cells[0].textContent = i + 1;
+        tr.querySelectorAll("[name]").forEach(el => {
+            el.name = el.name.replace(/TaskAssignList\[\d+\]/, `TaskAssignList[${i}]`);
+        });
+        tr.querySelectorAll("[id]").forEach(el => {
+            el.id = el.id.replace(/_\d+$/, "_" + i);
+        });
+    });
+}
+
+function addRow() {
+    const tbody = document.getElementById("taskBody");
+    const newRow = tbody.rows[tbody.rows.length - 1].cloneNode(true);
+    clearRow(newRow);
+    tbody.appendChild(newRow);
+    renumberRows();
+}
+
+// ─── Cascading dropdowns (called from onchange in the .cshtml) ──
+
 async function onSystemTypeChange() {
-	$(".loadingDiv-parent").fadeIn("fast");
-    const systemId = document.getElementById('systemTypeId').value;
-    const moduleDropdown = document.getElementById('moduleName');
+    $(".loadingDiv-parent").fadeIn("fast");
+    const systemId = document.getElementById("systemTypeId").value;
+    const moduleDropdown = document.getElementById("moduleName");
+    const mainMenuDropdown = document.getElementById("mainMenuName");
+    const menuDropdown = document.getElementById("menuName");
 
     moduleDropdown.innerHTML = '<option value="">--Select Module Name--</option>';
-	moduleDropdown.disabled = true;
+    moduleDropdown.disabled = true;
+    mainMenuDropdown.innerHTML = '<option value="">--Select Main Menu--</option>';
+    mainMenuDropdown.disabled = true;
+    menuDropdown.innerHTML = '<option value="">--Select Menu Name--</option>';
+    menuDropdown.disabled = true;
 
     try {
-		if (!systemId) {
-			moduleDropdown.disabled = true;
-			return;
-		}
-
+        if (!systemId) return;
 
         const response = await fetch(`?handler=ModulesBySystem&systemId=${systemId}`);
-
-        if (!response.ok) {
-			console.error(`Failed to fetch modules for this system type, status: ${response.status}`);
-			Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: `Failed to fetch modules for this system type, status: ${response.status}`
-            });
-            throw new Error('Failed to fetch modules');
-        }
-
+        if (!response.ok) throw new Error("HTTP " + response.status);
 
         const modules = await response.json();
-
-        modules.forEach(module => {
-            moduleDropdown.add(new Option(module.text, module.value));
-        });
-
-
+        modules.forEach(m => moduleDropdown.add(new Option(m.text, m.value)));
         moduleDropdown.disabled = modules.length === 0;
-
-		if (modules.length === 0) {
-			console.warn(`No modules available for systemId: ${systemId}`);
-            Swal.fire({
-                icon: "info",
-                title: "Information",
-                text: "No modules are available for the selected system type."
-            });
-            // return;
-        }
-
     } catch (error) {
-        console.error('Error fetching modules:', error);
-		Swal.fire({
-			icon: "error",
-			title: "Oops...",
-			text: "An error occurred while fetching modules. Please try again later."
-		});
+        console.error("Error fetching modules:", error);
+        Swal.fire({ icon: "error", title: "Oops...", text: "Could not load modules. Please try again." });
     } finally {
-		$(".loadingDiv-parent").stop(true, true).fadeOut(100);
-	}
+        $(".loadingDiv-parent").stop(true, true).fadeOut(100);
+    }
 }
 
 async function onModuleChange() {
-	$(".loadingDiv-parent").fadeIn("fast");
-	const systemId = document.getElementById('systemTypeId').value;
-    const moduleId = document.getElementById('moduleName').value;
-	const mainMenuDropdown = document.getElementById('mainMenuName');
+    $(".loadingDiv-parent").fadeIn("fast");
+    const systemId = document.getElementById("systemTypeId").value;
+    const moduleId = document.getElementById("moduleName").value;
+    const mainMenuDropdown = document.getElementById("mainMenuName");
+    const menuDropdown = document.getElementById("menuName");
 
-	mainMenuDropdown.innerHTML = '<option value="">--Select Main Menu Name--</option>';
-	mainMenuDropdown.disabled = true;
+    mainMenuDropdown.innerHTML = '<option value="">--Select Main Menu--</option>';
+    mainMenuDropdown.disabled = true;
+    menuDropdown.innerHTML = '<option value="">--Select Menu Name--</option>';
+    menuDropdown.disabled = true;
 
-	try {
-		if (!systemId || !moduleId) {
-			mainMenuDropdown.disabled = true;
-			return;
-		}
+    try {
+        if (!systemId || !moduleId) return;
 
-		const response = await fetch(`?handler=MainMenusByModule&systemId=${systemId}&moduleId=${moduleId}`);
+        const response = await fetch(`?handler=MainMenusByModule&systemId=${systemId}&moduleId=${moduleId}`);
+        if (!response.ok) throw new Error("HTTP " + response.status);
 
-		if (!response.ok) {
-			console.error(`Failed to fetch main menus for this module name, status: ${response.status}`);
-			Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: `Failed to fetch main menus for this module name, status: ${response.status}`
-            });
-			throw new Error('Failed to fetch main menus');
-		}
-
-		const mainMenus = await response.json();
-
-		mainMenus.forEach(mainMenu => {
-			mainMenuDropdown.add(new Option(mainMenu.text, mainMenu.value));
-		});
-
-		mainMenuDropdown.disabled = mainMenus.length === 0;
-
-		if (mainMenus.length === 0) {
-			console.warn(`No main menus available for systemId: ${systemId} and moduleId: ${moduleId}`);
-			Swal.fire({
-				icon: "info",
-				title: "Information",
-				text: "No main menus are available for the selected system type and module."
-			});
-		}
-
-	} catch (error) {
-		console.error('Error fetching main menus:', error);
-		Swal.fire({
-			icon: "error",
-			title: "Oops...",
-			text: "An error occurred while fetching main menus. Please try again later."
-		});
-	} finally {
-		$(".loadingDiv-parent").stop(true, true).fadeOut(100);
-	}
+        const mainMenus = await response.json();
+        mainMenus.forEach(m => mainMenuDropdown.add(new Option(m.text, m.value)));
+        mainMenuDropdown.disabled = mainMenus.length === 0;
+    } catch (error) {
+        console.error("Error fetching main menus:", error);
+        Swal.fire({ icon: "error", title: "Oops...", text: "Could not load main menus. Please try again." });
+    } finally {
+        $(".loadingDiv-parent").stop(true, true).fadeOut(100);
+    }
 }
 
 async function onMainMenuChange() {
-	$(".loadingDiv-parent").fadeIn("fast");
-	const systemId = document.getElementById('systemTypeId').value;
-	const moduleId = document.getElementById('moduleName').value;
-	const mainMenuId = document.getElementById('mainMenuName').value;
-	const menuDropdown = document.getElementById('menuName');
+    $(".loadingDiv-parent").fadeIn("fast");
+    const mainMenuId = document.getElementById("mainMenuName").value;
+    const menuDropdown = document.getElementById("menuName");
 
-	menuDropdown.innerHTML = '<option value="">--Select Menu Name--</option>';
-	menuDropdown.disabled = true;
+    menuDropdown.innerHTML = '<option value="">--Select Menu Name--</option>';
+    menuDropdown.disabled = true;
 
-	try {
-		if (!systemId || !moduleId || !mainMenuId) {
-			menuDropdown.disabled = true;
-			return;
-		}
+    try {
+        if (!mainMenuId) return;
 
-		const response = await fetch(`?handler=MenusByMainMenu&mainMenuId=${mainMenuId}`);
+        const response = await fetch(`?handler=MenusByMainMenu&mainMenuId=${mainMenuId}`);
+        if (!response.ok) throw new Error("HTTP " + response.status);
 
-		if (!response.ok) {
-			console.error(`Failed to fetch menus for this main menu name, status: ${response.status}`);
-			Swal.fire({
-				icon: "error",
-				title: "Oops...",
-				text: `Failed to fetch menus for this main menu name, status: ${response.status}`
-			});
-			throw new Error('Failed to fetch menus');
-		}
-
-		const menus = await response.json();
-
-		menus.forEach(menu => {
-			menuDropdown.add(new Option(menu.text, menu.value));
-		});
-
-		menuDropdown.disabled = menus.length === 0;
-
-		if (menus.length === 0) {
-			console.warn(`No menus available for systemId: ${systemId}, moduleId: ${moduleId}, and mainMenuId: ${mainMenuId}`);
-			Swal.fire({
-				icon: "info",
-				title: "Information",
-				text: "No menus are available for the selected system type, module, and main menu."
-			});
-		}
-
-	} catch (error) {
-		console.error('Error fetching menus:', error);
-		Swal.fire({
-			icon: "error",
-			title: "Oops...",
-			text: "An error occurred while fetching menus. Please try again later."
-		});
-	} finally {
-		$(".loadingDiv-parent").stop(true, true).fadeOut(100);
-	}
+        const menus = await response.json();
+        menus.forEach(m => menuDropdown.add(new Option(m.text, m.value)));
+        menuDropdown.disabled = menus.length === 0;
+    } catch (error) {
+        console.error("Error fetching menus:", error);
+        Swal.fire({ icon: "error", title: "Oops...", text: "Could not load menus. Please try again." });
+    } finally {
+        $(".loadingDiv-parent").stop(true, true).fadeOut(100);
+    }
 }
 
-async function onMenuChange() {
-	$(".loadingDiv-parent").fadeIn("fast");
-	const menuId = document.getElementById('menuName').value;
-	const taskDefinitionInput = document.getElementById('staffTask');
+// ─── Save ────────────────────────────────────────────────────
 
-	taskDefinitionInput.value = '';
+async function saveAssignments() {
+    const form = document.getElementById("assignForm");
 
-	try {
-		if (!menuId) {
-			Swal.fire({
-				icon: "warning",
-				title: "Warning",
-				text: "No menu is selected"
-			})
-			return;
-		}
+    const systemId   = document.getElementById("systemTypeId").value;
+    const moduleId   = document.getElementById("moduleName").value;
+    const mainMenuId = document.getElementById("mainMenuName").value;
+    const menuId     = document.getElementById("menuName").value;
 
-		const response = await fetch(`?handler=TaskDefinitionByMenuId&menuId=${encodeURIComponent(menuId)}`);
-
-		if (!response.ok) {
-			console.error(`Failed to fetch task for this menu, status: ${response.status}`);
-			Swal.fire({
-				icon: "error",
-				title: "Oops...",
-				text: `Failed to fetch task for this menu, status: ${response.status}`
-			});
-			throw new Error('Failed to fetch task');
-		}
-
-		const result = await response.json();
-		taskDefinitionInput.value = result.taskDefinition ?? '';
-
-	} catch (error) {
-		console.error('Error fetching task:', error);
-		Swal.fire({
-			icon: "error",
-			title: "Oops...",
-			text: "An error occurred while fetching the task. Please try again later."
-		});
-	} finally {
-		$(".loadingDiv-parent").stop(true, true).fadeOut(100);
-	}
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const startDate = document.getElementById("startDate");
-    const endDate = document.getElementById("endDate");
-
-    // Get today's date in local time (YYYY-MM-DD)
-    function getToday() {
-        const today = new Date();
-
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-
-        return `${year}-${month}-${day}`;
+    if (!systemId) {
+        showMessage("Select system type", "warning");
+        return;
+    }
+    if (!moduleId) {
+        showMessage("Select module name", "warning");
+        return;
+    }
+    if (!mainMenuId) {
+        showMessage("Select main menu name", "warning");
+        return;
+    }
+    if (!menuId) {
+        showMessage("Select menu name", "warning");
+        return;
     }
 
-    // Prevent selecting past dates
-    startDate.min = getToday();
-    endDate.min = getToday();
+    showMessage("Saving...", "info");
 
-    // Update End Date restriction when Start Date changes
-    startDate.addEventListener("change", function () {
+    try {
+        const response = await fetch("?handler=Save", {
+            method: "POST",
+            body: new FormData(form)
+        });
 
-        endDate.min = startDate.value || getToday();
+        const text = await response.text();
 
-        // Clear End Date if it is earlier than Start Date
-        if (endDate.value && endDate.value < startDate.value) {
-            endDate.value = "";
+        if (!response.ok) {
+            showMessage(`Save failed (HTTP ${response.status}). ${text.substring(0, 200)}`, "danger");
+            return;
         }
+
+        const result = JSON.parse(text);
+        showMessage(result.statusDescription,
+                    result.status === "Success" ? "success" : "danger");
+    } catch (error) {
+        console.error("Save failed:", error);
+        showMessage("Save failed: " + error.message, "danger");
+    }
+}
+
+// ─── Refresh: reloads the page and generates a new reference number ──
+
+function refreshPage() {
+    window.location.reload();
+}
+
+// ─── View Task: loads saved tasks for the selected menu ──────
+
+async function viewTasks() {
+    const menuId = document.getElementById("menuName").value;
+    if (!menuId) {
+        showMessage("Please select a menu first.", "warning");
+        return;
+    }
+
+    try {
+        const response = await fetch(`?handler=ViewTasks&menuId=${encodeURIComponent(menuId)}`);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const tasks = await response.json();
+        if (tasks.length === 0) {
+            showMessage("No tasks are saved for this menu yet.", "info");
+            return;
+        }
+
+        const tbody = document.getElementById("taskBody");
+        while (tbody.rows.length < tasks.length) addRow();
+        getRows().forEach(tr => clearRow(tr));
+        console.log("ViewTasks rows:", tasks);
+        tasks.forEach((t, i) => {
+            const tr = tbody.rows[i];
+            tr.querySelector("input[name$='.StaffId']").value = t.staffId ?? "";
+            tr.querySelector("input[id^='staffName_']").value = t.staffName ?? "";
+            tr.querySelector("textarea[name$='.TaskName']").value = t.taskName ?? "";
+            tr.querySelector("input[name$='.StartDate']").value = (t.startDate || "").substring(0, 10);
+            tr.querySelector("input[name$='.EndDate']").value = (t.endDate || "").substring(0, 10);
+        });
+
+        showMessage(`Showing ${tasks.length} saved task(s).`, "info");
+    } catch (error) {
+        console.error("View task failed:", error);
+        showMessage("Could not load tasks. Check the browser console.", "danger");
+    }
+}
+
+// ─── Date rules, applied per row (works for rows added later) ─
+
+function getToday() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function setupDateRules() {
+    const today = getToday();
+    const tbody = document.getElementById("taskBody");
+
+    getRows().forEach(tr => {
+        tr.querySelector("input[name$='.StartDate']").min = today;
+        tr.querySelector("input[name$='.EndDate']").min = today;
     });
 
+    // One listener on the tbody covers every row, including cloned ones
+    tbody.addEventListener("change", function (e) {
+        if (!e.target.name || !e.target.name.endsWith(".StartDate")) return;
+
+        const tr = e.target.closest("tr");
+        const end = tr.querySelector("input[name$='.EndDate']");
+        end.min = e.target.value || today;
+
+        if (end.value && e.target.value && end.value < e.target.value) {
+            end.value = "";
+        }
+    });
+}
+
+// ─── Staff picker (Bootstrap modal) ──────────────────────────
+
+let activeStaffRow = null;   // the table row whose search icon was clicked
+let staffCache = null;       // loaded once, then reused
+
+async function loadStaffList() {
+    if (staffCache) return staffCache;
+    const response = await fetch("?handler=StaffList");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    staffCache = await response.json();
+    return staffCache;
+}
+
+function renderStaffRows(list) {
+    const tbody = document.getElementById("staffModalBody");
+    tbody.innerHTML = "";
+
+    list.forEach(s => {
+        const tr = document.createElement("tr");
+
+        const actionCell = document.createElement("td");
+        actionCell.style.textAlign = "center";
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "btn btn-primary btn-sm staff-select-btn";
+        selectBtn.textContent = "Select";
+        selectBtn.dataset.value = s.value;
+        selectBtn.dataset.name = s.name;
+        actionCell.appendChild(selectBtn);
+
+        const codeCell = document.createElement("td");
+        codeCell.textContent = s.code;
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = s.name;
+
+        tr.append(actionCell, codeCell, nameCell);
+        tbody.appendChild(tr);
+    });
+}
+
+function filterStaffRows() {
+    const term = document.getElementById("staffSearch").value.trim().toLowerCase();
+    const filtered = (staffCache || []).filter(s =>
+        String(s.code).toLowerCase().includes(term) ||
+        String(s.name).toLowerCase().includes(term));
+    renderStaffRows(filtered);
+}
+
+async function openStaffPicker(btn) {
+    activeStaffRow = btn.closest("tr");
+    document.getElementById("staffSearch").value = "";
+
+    try {
+        await loadStaffList();
+        renderStaffRows(staffCache);
+    } catch (error) {
+        console.error("Staff list failed:", error);
+        showMessage("Could not load staff list.", "danger");
+        return;
+    }
+
+    const modalEl = document.getElementById("staffModal");
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    document.getElementById("staffSearch").focus();
+}
+
+// ─── Wire up the buttons, the staff picker and the date rules ─
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("saveBtn").addEventListener("click", saveAssignments);
+    document.getElementById("refreshBtn").addEventListener("click", refreshPage);
+    document.getElementById("addRowBtn").addEventListener("click", addRow);
+    document.getElementById("viewTaskBtn").addEventListener("click", viewTasks);
+    setupDateRules();
+
+    // Search icon in any row opens the modal
+    document.getElementById("taskBody").addEventListener("click", function (e) {
+        const btn = e.target.closest(".staff-search-btn");
+        if (btn) openStaffPicker(btn);
+    });
+
+    // Search box filters the list as you type
+    document.getElementById("staffSearch").addEventListener("input", filterStaffRows);
+
+    // Select button fills the row's hidden StaffId and name box, then closes the modal
+    document.getElementById("staffModalBody").addEventListener("click", function (e) {
+        const btn = e.target.closest(".staff-select-btn");
+        if (!btn || !activeStaffRow) return;
+
+        activeStaffRow.querySelector("input[name$='.StaffId']").value = btn.dataset.value;
+        activeStaffRow.querySelector("input[id^='staffName_']").value = btn.dataset.name;
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("staffModal")).hide();
+    });
 });

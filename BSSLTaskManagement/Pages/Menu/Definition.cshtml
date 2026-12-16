@@ -51,7 +51,7 @@
                     <!-- Row 1: System Type, Module -->
                     <div class="row">
                         <div class="col-sm-6">
-                            <label for="systemType" class="form-label req">System Type *</label>
+                            <label for="systemType" class="form-label req">System Type </label>
                             <select class="form-control form-select border-primary" id="systemType">
                                 <option value="">--Select System Type--</option>
                                 @foreach (var item in Model.SystemTypeList)
@@ -61,7 +61,7 @@
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label for="module" class="form-label req">Module *</label>
+                            <label for="module" class="form-label req">Module </label>
                             <select class="form-control form-select border-primary" id="module" disabled>
                                 <option value="">--Select Module--</option>
                             </select>
@@ -71,13 +71,13 @@
                     <!-- Row 2: Main Menu, Menu -->
                     <div class="row mt-3">
                         <div class="col-sm-6">
-                            <label for="mainMenu" class="form-label req">Main Menu *</label>
+                            <label for="mainMenu" class="form-label req">Main Menu </label>
                             <select class="form-control form-select border-primary" id="mainMenu" disabled>
                                 <option value="">--Select Main Menu--</option>
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label for="menuValue" class="form-label req">Menu *</label>
+                            <label for="menuValue" class="form-label req">Menu </label>
                             <select class="form-control form-select border-primary" id="menuValue" disabled>
                                 <option value="">--Select Menu--</option>
                             </select>
@@ -87,7 +87,7 @@
                     <!-- Row 3: Task Definition -->
                     <div class="row mt-4">
                         <div class="col-sm-12">
-                            <h4>Task Definition</h4>
+                            <label for="txtTaskDefinition" class="form-label req">Task Definition </label>
                             <textarea id="txtTaskDefinition" name="definitionForm.TaskDefinition"
                                       rows="4" class="form-control"></textarea>
                         </div>

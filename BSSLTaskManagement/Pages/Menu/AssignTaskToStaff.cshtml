@@ -5,9 +5,10 @@
     ViewData["Title"] = "Assign Task to Staff";
 }
 
-<form method="post">
-	<main class="app-main">
-		<div class="app-content-header" style="padding:10px;">
+<form method="post" id="assignForm">
+    @Html.AntiForgeryToken()
+    <main class="app-main">
+        <div class="app-content-header" style="padding:10px;">
             <div class="container-fluid">
                 <!--breadcrumb start-->
                 <div class="row">
@@ -23,7 +24,7 @@
                 </div>
                 <!--breadcrumb end-->
             </div>
-		</div>
+        </div>
 
         <!--begin::Header-->
         <div class="app-content">
@@ -37,22 +38,28 @@
                         <div class="card mb-3">
                             <!--begin::Body-->
                             <div class="card-body">
-                                <!-- Hidden fields — dropdowns write into these on change -->
-                                @* <input type="hidden" id="hiddenId" />
-                                <input type="hidden" id="systemTypeHidden" />
-                                <input type="hidden" id="moduleHidden" />
-                                <input type="hidden" id="mainMenuHidden" />
-                                <input type="hidden" id="menuHidden" /> *@
 
-                                <!-- ROW 1 - System Type and Module Name -->
+                                <!-- Hidden: set by the server in OnGetAsync -->
+                                <input type="hidden" asp-for="TaskDetails.AssignedBy" />
+
+                                <!-- ROW 1 - Task Reference, System Type and Module Name -->
                                 <div class="row mb-3">
 
-                                    <!-- System Type — dropdown -->
-                                    <div class="col-sm-6">
+                                    <!-- Task Reference Number -->
+                                    <div class="col-sm-3">
+                                        <label for="taskRefNo" class="form-label req">Task Reference Number</label>
+                                        <input type="text" id="taskRefNo" name="TaskDetails.TaskReferenceNumber"
+                                               value="@Model.TaskDetails.TaskReferenceNumber"
+                                               class="form-control border-primary" readonly />
+                                    </div>
+
+                                    <!-- System Type -->
+                                    <div class="col-sm-4">
                                         <label for="systemTypeId" class="form-label req">System Type Name</label>
                                         <select class="form-control form-select border-primary"
-                                        id="systemTypeId"
-                                        onchange="onSystemTypeChange()">
+                                                id="systemTypeId"
+                                                name="TaskDetails.SystemId"
+                                                onchange="onSystemTypeChange()">
                                             <option value="">--Select System Type--</option>
                                             @foreach (var item in Model.SystemTypeList)
                                             {
@@ -61,12 +68,14 @@
                                         </select>
                                     </div>
 
-                                    <!-- Module Name — dropdown -->
-                                    <div class="col-sm-6">
+                                    <!-- Module Name -->
+                                    <div class="col-sm-5">
                                         <label for="moduleName" class="form-label req">Module Name</label>
-                                        <select class="form-control form-select border-primary" disabled
-                                        id="moduleName"
-                                        onchange="onModuleChange()">
+                                        <select class="form-control form-select border-primary"
+                                                id="moduleName"
+                                                name="TaskDetails.ModuleId"
+                                                onchange="onModuleChange()"
+                                                disabled>
                                             <option value="">--Select Module Name--</option>
                                         </select>
                                     </div>
@@ -74,20 +83,26 @@
 
                                 <!-- ROW 2 - Main Menu and Menu Name -->
                                 <div class="row row2 mb-3">
-                                    <!-- Main Menu Name — dropdown -->
+
+                                    <!-- Main Menu Name -->
                                     <div class="col-sm-6">
                                         <label for="mainMenuName" class="form-label req">Main Menu Name</label>
-                                        <select class="form-control form-select border-primary" disabled
-                                        id="mainMenuName"
-                                        onchange="onMainMenuChange()">
+                                        <select class="form-control form-select border-primary"
+                                                id="mainMenuName"
+                                                name="TaskDetails.MainMenuId"
+                                                onchange="onMainMenuChange()"
+                                                disabled>
                                             <option value="">--Select Main Menu--</option>
                                         </select>
                                     </div>
 
-                                    <!-- Menu Name — dropdown -->
+                                    <!-- Menu Name -->
                                     <div class="col-sm-6">
                                         <label for="menuName" class="form-label req">Menu Name</label>
-                                        <select class="form-control form-select border-primary" id="menuName" disabled>
+                                        <select class="form-control form-select border-primary"
+                                                id="menuName"
+                                                name="TaskDetails.MenuId"
+                                                disabled>
                                             <option value="">--Select Menu Name--</option>
                                         </select>
                                     </div>
@@ -95,20 +110,17 @@
 
                                 <!-- buttons -->
                                 <div class="mt-3 mb-2">
-                                    <button type="button" class="btn btn-success text-light">Save</button>
-                                    <button type="button" class="btn btn-warning" href="">Refresh</button>
-                                    <button type="button" class="btn btn-primary">View Task</button>
-                                    <button type="button" class="btn btn-primary">
-                                        @* <i class="fa fa-plus"> *@
-                                        Add Row</button>
+                                    <button type="button" id="saveBtn" class="btn btn-success text-light">Save</button>
+                                    <button type="button" id="refreshBtn" class="btn btn-warning">Refresh</button>
+                                    <button type="button" id="viewTaskBtn" class="btn btn-primary">View Task</button>
+                                    <button type="button" id="addRowBtn" class="btn btn-primary">Add Row</button>
                                 </div>
 
-                                <div id="">
-                                    <table
-                                    style="width:100%"
-                                    class="table table-bordered display nowrap table-striped"
-                                    id=""
-                                    >
+                                <div id="statusMessage" class="mt-2"></div>
+
+                                <div>
+                                    <table style="width:100%"
+                                           class="table table-bordered display nowrap table-striped">
                                         <thead>
                                             <tr>
                                                 <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">S/N</th>
@@ -116,77 +128,60 @@
                                                 <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Task</th>
                                                 <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Start Date</th>
                                                 <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">End Date</th>
-                                                @* <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">action</th> *@
                                             </tr>
                                         </thead>
 
-                                        <tbody id="">
+                                        <tbody id="taskBody">
                                             @for (int i = 0; i < 4; i++)
                                             {
-                                                @* var currentItem = Model.StaffTaskList[i]; *@
                                                 <tr id="row_@i">
                                                     <td style="text-align:center;padding:10px;border:1px solid lightgrey;">
                                                         @(i + 1)
                                                     </td>
+
+                                                    <!-- Staff Name: read-only box + hidden StaffId, filled by the modal -->
                                                     <td style="width:250px;text-align:left;padding:10px;border:1px solid lightgrey;">
                                                         <div style="position:relative;">
+                                                            <input type="hidden"
+                                                                   id="staffId_@i"
+                                                                   name="TaskDetails.TaskAssignList[@i].StaffId" />
                                                             <input type="text"
-                                                                id="staffName"
-                                                                class="form-control border-primary" />
-                                                            <button
-                                                                class="btn btn-outline-primary"
-                                                                type="button"
-                                                                @* onclick="SearchSystemMenu()" *@
-                                                                title="Search Staff Name"
-                                                                style="
-                                                                    position:absolute;
-                                                                    right:4px;
-                                                                    top:50%;
-                                                                    transform:translateY(-50%);
-                                                                    padding:5px 8px;
-                                                                    border:none;
-                                                                    z-index:2;">
-                                                                <i class="fa fa-search"></i>
-                                                            </button>
-
-                                                        </div>
-                                                    </td>
-
-                                                    <td style="text-align:left;padding:10px;border:1px solid lightgrey;">
-                                                        <div style="position:relative;">
-                                                            <input type="text"
-                                                                id="staffTask"
-                                                                class="form-control border-primary" />
-                                                            <button
-                                                                class="btn btn-outline-primary"
-                                                                type="button"
-                                                                @* onclick="SearchSystemMenu()" *@
-                                                                title="Search Staff Task"
-                                                                style="
-                                                                    position:absolute;
-                                                                    right:4px;
-                                                                    top:50%;
-                                                                    transform:translateY(-50%);
-                                                                    padding:5px 8px;
-                                                                    border:none;
-                                                                    z-index:2;">
+                                                                   id="staffName_@i"
+                                                                   class="form-control border-primary" readonly />
+                                                            <button class="btn btn-outline-primary staff-search-btn"
+                                                                    type="button"
+                                                                    title="Search Staff Name"
+                                                                    style="position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:5px 8px;border:none;z-index:2;">
                                                                 <i class="fa fa-search"></i>
                                                             </button>
                                                         </div>
                                                     </td>
 
-                                                    <td style="width:80px;text-align:left;padding:10px;border:1px solid lightgrey;">
-                                                        <input type="date"
-                                                            id="startDate"
-                                                            class="form-control border-primary"
-                                                            style="color-scheme: light;" />
+                                                    <!-- Task -->
+                                                    <td style="text-align:left;padding:6px;border:1px solid lightgrey;vertical-align:middle;">
+                                                        <textarea id="staffTask_@i"
+                                                                  name="TaskDetails.TaskAssignList[@i].TaskName"
+                                                                  rows="2"
+                                                                  class="form-control border-primary"
+                                                                  style="resize:vertical;overflow:hidden;"></textarea>
                                                     </td>
 
+                                                    <!-- Start Date -->
                                                     <td style="width:80px;text-align:left;padding:10px;border:1px solid lightgrey;">
                                                         <input type="date"
-                                                            id="endDate"
-                                                            class="form-control border-primary"
-                                                            style="color-scheme: light;" />
+                                                               id="startDate_@i"
+                                                               name="TaskDetails.TaskAssignList[@i].StartDate"
+                                                               class="form-control border-primary"
+                                                               style="color-scheme: light;" />
+                                                    </td>
+
+                                                    <!-- End Date -->
+                                                    <td style="width:80px;text-align:left;padding:10px;border:1px solid lightgrey;">
+                                                        <input type="date"
+                                                               id="endDate_@i"
+                                                               name="TaskDetails.TaskAssignList[@i].EndDate"
+                                                               class="form-control border-primary"
+                                                               style="color-scheme: light;" />
                                                     </td>
                                                 </tr>
                                             }
@@ -194,26 +189,44 @@
                                     </table>
                                 </div>
 
-                                <!-- buttons -->
-                                <div class="mt-3" style="margin-bottom:2%">
-                                    <button type="button" class="btn btn-success text-light">Save</button>
-                                    <button type="button" class="btn btn-warning">Refresh</button>
-                                    <button type="button" class="btn btn-primary">View Task</button>
-                                    <button type="button" class="btn btn-primary">
-                                        @* <i class="fa fa-plus"> *@
-                                        Add Row</button>
-                                </div>
                             </div>
-
                         </div>
                         <!-- END FORM SECTION -->
-                        
 
                     </div>
                 </div>
             </div>
         </div>
-	</main>
+
+        <!-- Staff search modal -->
+        <div class="modal fade" id="staffModal" tabindex="-1" aria-labelledby="staffModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staffModalLabel">Search Staff</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" id="staffSearch" class="form-control mb-3"
+                               placeholder="Search by staff Id or name..." />
+
+                        <div style="max-height:300px; overflow-y:auto;">
+                            <table class="table table-bordered mb-0">
+                                <thead class="table-light" style="position:sticky; top:0;">
+                                    <tr>
+                                        <th style="width:90px; text-align:center;">Action</th>
+                                        <th style="width:120px;">Staff Id</th>
+                                        <th>Staff Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffModalBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 </form>
 
 @section Scripts {

@@ -60,17 +60,30 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
         if (taskDetails == null)
             return Failed("Invalid task details supplied.");
 
+        // 1. Reference number
         if (string.IsNullOrWhiteSpace(taskDetails.TaskReferenceNumber))
             return Failed("Task Reference Number is required.");
 
-        if (taskDetails.TaskAssignList == null ||
-            !taskDetails.TaskAssignList.Any())
+        // 2. Dropdowns, in the order they appear on the page
+        if (taskDetails.SystemId == null || taskDetails.SystemId <= 0)
+            return Failed("Select system type");
+
+        if (taskDetails.ModuleId == null || taskDetails.ModuleId <= 0)
+            return Failed("Select module name");
+
+        if (taskDetails.MainMenuId == null || taskDetails.MainMenuId <= 0)
+            return Failed("Select main menu name");
+
+        if (taskDetails.MenuId == null || taskDetails.MenuId <= 0)
+            return Failed("Select menu name");
+
+        // 3. At least one row
+        if (taskDetails.TaskAssignList == null || taskDetails.TaskAssignList.Count == 0)
             return Failed("Please assign the task to at least one staff member.");
 
-        if (taskDetails.TaskAssignList.Any(x =>
-            !x.StaffId.HasValue || x.StaffId <= 0))
-            return Failed("All assigned staff must have valid Staff IDs.");
-
+        // ... the row checks stay the same ...
+    
+    
         if (taskDetails.TaskAssignList.Any(x =>
             string.IsNullOrWhiteSpace(x.TaskName)))
             return Failed("Task description is required.");
@@ -99,20 +112,20 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
         if (staffList == null || !staffList.Any())
             return Failed("No staff records were found.");
 
+        // Same key the StaffList handler sends as "value" (StaffTabVM.Id)
         var validStaffIds = staffList
-            .Select(x => x.StaffId)
+            .Where(x => x.Id.HasValue)
+            .Select(x => x.Id.Value)
             .ToHashSet();
 
         var invalidStaffIds = taskDetails.TaskAssignList
-            .Where(x => !validStaffIds.Contains(x.StaffCode))
-            .Select(x => x.StaffCode)
+            .Where(x => x.StaffId == null || !validStaffIds.Contains(x.StaffId.Value))
+            .Select(x => x.StaffId?.ToString() ?? "(empty)")
             .ToList();
 
         if (invalidStaffIds.Any())
-        {
             return Failed(
                 $"The following Staff IDs do not exist: {string.Join(", ", invalidStaffIds)}.");
-        }
 
         return null;
     }
