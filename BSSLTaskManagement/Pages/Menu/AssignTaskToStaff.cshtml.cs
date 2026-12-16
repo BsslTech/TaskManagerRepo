@@ -111,33 +111,28 @@ public class AssignTaskToStaffModel(
     // ─── AJAX — VIEW TASK ────────────────────────────────────
 
     // ?handler=ViewTasks&menuId=5
-    // ?handler=ViewTasks&menuId=5
     public async Task<IActionResult> OnGetViewTasksAsync(int menuId)
     {
-        var latestRef = await _context.TaskAssignTab
-            .AsNoTracking()
-            .Where(x => x.MenusetupTabId == menuId)
-            .OrderByDescending(x => x.Id)
-            .Select(x => x.TaskReferenceNumber)
-            .FirstOrDefaultAsync();
-
-        if (latestRef == null)
-            return new JsonResult(Array.Empty<object>());
-
+        // Every saved row for this menu, oldest first
         var rows = await _context.TaskAssignTab
             .AsNoTracking()
-            .Where(x => x.MenusetupTabId == menuId && x.TaskReferenceNumber == latestRef)
+            .Where(x => x.MenusetupTabId == menuId)
             .OrderBy(x => x.Id)
             .ToListAsync();
 
-        // Map each staff key to its name
+        if (rows.Count == 0)
+            return new JsonResult(Array.Empty<object>());
+
+        // Map each staff key to its name (GroupBy avoids duplicate-key crashes)
         var staff = await _userManagementServices.GetStaffDetailsAsync();
         var names = staff
             .Where(s => s.Id.HasValue)
-            .ToDictionary(s => s.Id!.Value, s => s.StaffName);
+            .GroupBy(s => s.Id!.Value)
+            .ToDictionary(g => g.Key, g => g.First().StaffName);
 
         var result = rows.Select(x => new
         {
+            taskReferenceNumber = x.TaskReferenceNumber,
             staffId = x.StaffTabId,
             staffName = x.StaffTabId.HasValue && names.TryGetValue(x.StaffTabId.Value, out var n) ? n : "",
             taskName = x.TaskDescription,

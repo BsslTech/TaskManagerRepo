@@ -1,10 +1,15 @@
 // ─── Helpers ─────────────────────────────────────────────────
 
 function showMessage(text, type) {
-    const box = document.getElementById("statusMessage");
-    if (!box) return;
-    box.className = "alert alert-" + type;
-    box.textContent = text;
+    const icons = { success: "success", danger: "error", warning: "warning", info: "info" };
+    const titles = { success: "Success", danger: "Error", warning: "Validation", info: "Information" };
+
+    Swal.fire({
+        icon: icons[type] || "info",
+        title: titles[type] || "Information",
+        text: text,
+        confirmButtonColor: type === "danger" ? "#dc3545" : "#198754"
+    });
 }
 
 function getRows() {
@@ -129,10 +134,10 @@ async function onMainMenuChange() {
 async function saveAssignments() {
     const form = document.getElementById("assignForm");
 
-    const systemId   = document.getElementById("systemTypeId").value;
-    const moduleId   = document.getElementById("moduleName").value;
+    const systemId = document.getElementById("systemTypeId").value;
+    const moduleId = document.getElementById("moduleName").value;
     const mainMenuId = document.getElementById("mainMenuName").value;
-    const menuId     = document.getElementById("menuName").value;
+    const menuId = document.getElementById("menuName").value;
 
     if (!systemId) {
         showMessage("Select system type", "warning");
@@ -151,7 +156,11 @@ async function saveAssignments() {
         return;
     }
 
-    showMessage("Saving...", "info");
+    Swal.fire({
+        title: "Saving...",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+    });
 
     try {
         const response = await fetch("?handler=Save", {
@@ -162,15 +171,18 @@ async function saveAssignments() {
         const text = await response.text();
 
         if (!response.ok) {
+            Swal.close();
             showMessage(`Save failed (HTTP ${response.status}). ${text.substring(0, 200)}`, "danger");
             return;
         }
 
         const result = JSON.parse(text);
+        Swal.close();
         showMessage(result.statusDescription,
-                    result.status === "Success" ? "success" : "danger");
+            result.status === "Success" ? "success" : "danger");
     } catch (error) {
         console.error("Save failed:", error);
+        Swal.close();
         showMessage("Save failed: " + error.message, "danger");
     }
 }
@@ -182,6 +194,8 @@ function refreshPage() {
 }
 
 // ─── View Task: loads saved tasks for the selected menu ──────
+
+let savedTasks = [];   // the rows returned by ViewTasks
 
 async function viewTasks() {
     const menuId = document.getElementById("menuName").value;
@@ -200,24 +214,79 @@ async function viewTasks() {
             return;
         }
 
-        const tbody = document.getElementById("taskBody");
-        while (tbody.rows.length < tasks.length) addRow();
-        getRows().forEach(tr => clearRow(tr));
-        console.log("ViewTasks rows:", tasks);
-        tasks.forEach((t, i) => {
-            const tr = tbody.rows[i];
-            tr.querySelector("input[name$='.StaffId']").value = t.staffId ?? "";
-            tr.querySelector("input[id^='staffName_']").value = t.staffName ?? "";
-            tr.querySelector("textarea[name$='.TaskName']").value = t.taskName ?? "";
-            tr.querySelector("input[name$='.StartDate']").value = (t.startDate || "").substring(0, 10);
-            tr.querySelector("input[name$='.EndDate']").value = (t.endDate || "").substring(0, 10);
-        });
-
-        showMessage(`Showing ${tasks.length} saved task(s).`, "info");
+        renderTaskListModal(tasks);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("taskListModal")).show();
     } catch (error) {
         console.error("View task failed:", error);
         showMessage("Could not load tasks. Check the browser console.", "danger");
     }
+}
+
+function renderTaskListModal(tasks) {
+    savedTasks = tasks;
+    document.getElementById("taskListTitle").textContent = `Saved Tasks (${tasks.length})`;
+
+    const body = document.getElementById("taskListBody");
+    body.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        const tr = document.createElement("tr");
+
+        // Select button first, matching the Action header
+        const actionTd = document.createElement("td");
+        actionTd.style.textAlign = "center";
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "btn btn-primary btn-sm task-select-btn";
+        selectBtn.textContent = "Select";
+        selectBtn.dataset.ref = t.taskReferenceNumber ?? "";
+        actionTd.appendChild(selectBtn);
+        tr.appendChild(actionTd);
+
+        // Remaining columns in header order
+        const values = [
+            t.taskReferenceNumber ?? "",
+            i + 1,
+            t.staffName ?? "",
+            t.taskName ?? "",
+            (t.startDate || "").substring(0, 10),
+            (t.endDate || "").substring(0, 10)
+        ];
+
+        values.forEach(v => {
+            const td = document.createElement("td");
+            td.textContent = v;
+            td.style.padding = "8px";
+            tr.appendChild(td);
+        });
+
+        body.appendChild(tr);
+    });
+}
+
+// Loads every row saved under one reference number into the form
+function loadSavedTask(ref) {
+    const group = savedTasks.filter(t => t.taskReferenceNumber === ref);
+    if (group.length === 0) return;
+
+    const tbody = document.getElementById("taskBody");
+    while (tbody.rows.length < group.length) addRow();
+    getRows().forEach(tr => clearRow(tr));
+
+    group.forEach((t, i) => {
+        const tr = tbody.rows[i];
+        tr.querySelector("input[name$='.StaffId']").value = t.staffId ?? "";
+        tr.querySelector("input[id^='staffName_']").value = t.staffName ?? "";
+        tr.querySelector("textarea[name$='.TaskName']").value = t.taskName ?? "";
+        tr.querySelector("input[name$='.StartDate']").value = (t.startDate || "").substring(0, 10);
+        tr.querySelector("input[name$='.EndDate']").value = (t.endDate || "").substring(0, 10);
+    });
+
+    // Saving now updates this reference instead of creating a new one
+    document.getElementById("taskRefNo").value = ref;
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("taskListModal")).hide();
+    showMessage(`Loaded ${group.length} task(s) for ${ref}.`, "info");
 }
 
 // ─── Date rules, applied per row (works for rows added later) ─
@@ -318,7 +387,7 @@ async function openStaffPicker(btn) {
     document.getElementById("staffSearch").focus();
 }
 
-// ─── Wire up the buttons, the staff picker and the date rules ─
+// ─── Wire up the buttons, the pickers and the date rules ─────
 
 document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("saveBtn").addEventListener("click", saveAssignments);
@@ -327,7 +396,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("viewTaskBtn").addEventListener("click", viewTasks);
     setupDateRules();
 
-    // Search icon in any row opens the modal
+    // Search icon in any row opens the staff modal
     document.getElementById("taskBody").addEventListener("click", function (e) {
         const btn = e.target.closest(".staff-search-btn");
         if (btn) openStaffPicker(btn);
@@ -345,5 +414,11 @@ document.addEventListener("DOMContentLoaded", function () {
         activeStaffRow.querySelector("input[id^='staffName_']").value = btn.dataset.name;
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById("staffModal")).hide();
+    });
+
+    // Select button in the saved-task modal loads that save into the form
+    document.getElementById("taskListBody").addEventListener("click", function (e) {
+        const btn = e.target.closest(".task-select-btn");
+        if (btn) loadSavedTask(btn.dataset.ref);
     });
 });
