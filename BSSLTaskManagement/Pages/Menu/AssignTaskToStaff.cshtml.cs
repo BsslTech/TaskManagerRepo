@@ -21,7 +21,7 @@ public class AssignTaskToStaffModel(ISystemSerivces systemServices, IMainMenuSet
     public async Task OnGetAsync()
 	{
 		var user = await _userManager.GetUserAsync(User);
-	 var now = DateTime.Now;
+		var now = DateTime.Now;
 		TaskDetails = new TaskDetailsVM
 		{
 			AssignedBy = user?.Email ?? "",
