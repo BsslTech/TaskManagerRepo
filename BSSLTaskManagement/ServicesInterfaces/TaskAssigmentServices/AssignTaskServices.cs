@@ -7,7 +7,7 @@ using static BSSLTaskManagement.ViewModels.UserManagementViewModels;
 
 namespace BSSLTaskManagement.ServicesInterfaces.TaskAssigmentServices;
 
-public class AssignTaskServices(IUserManagementServices _userManagementServices, TaskDbContext _contex) :IAssignTaskServices
+public class AssignTaskServices(IUserManagementServices _userManagementServices, TaskDbContext _context) : IAssignTaskServices
 {
 
     public async Task<ResponseVM> SaveAssignedTaskAsync(TaskDetailsVM taskDetails)
@@ -42,7 +42,7 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
             await ProcessTaskAssignmentsAsync(taskDetails, existingTasks);
 
             // 7. Save changes
-            await _contex.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
             response.Status = "Success";
             response.StatusDescription = "Task assignments saved successfully.";
@@ -132,7 +132,7 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
     private async Task<List<TaskAssignTab>> GetExistingTaskAssignmentsAsync(
     string taskReferenceNumber)
     {
-        return await _contex.TaskAssignTab
+        return await _context.TaskAssignTab
             .Where(x => x.TaskReferenceNumber == taskReferenceNumber)
             .ToListAsync();
     }
@@ -151,7 +151,7 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
 
         if (tasksToRemove.Any())
         {
-            _contex.TaskAssignTab.RemoveRange(tasksToRemove);
+            _context.TaskAssignTab.RemoveRange(tasksToRemove);
         }
     }
     private async Task ProcessTaskAssignmentsAsync(
@@ -211,7 +211,7 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
             TaskStatus = true
         };
 
-        await _contex.TaskAssignTab.AddAsync(newTask);
+        await _context.TaskAssignTab.AddAsync(newTask);
     }
     private ResponseVM Failed(string message)
     {
@@ -220,5 +220,85 @@ public class AssignTaskServices(IUserManagementServices _userManagementServices,
             Status = "Error",
             StatusDescription = message
         };
+    }
+
+    public async Task<List<TasksAssignedToStaffVM>> GetTasksAssignedToStaffByIdAsync(int? staffId)
+    {
+        List<TasksAssignedToStaffVM> AssignedTasksList = [];
+
+        try
+        {
+            AssignedTasksList = await _context.TaskAssignTab
+            .Where(i => i.StaffTabId == staffId)
+                .AsNoTracking()
+                .Select(g => new TasksAssignedToStaffVM
+                {
+                    TaskReferenceNumber = g.TaskReferenceNumber,
+                    AssignedDate = g.AssignedDate,
+                    AssignedBy = g.AssignedBy ?? "not found",
+
+                    TaskDescription = g.TaskDescription,
+                    StartDate = g.StartDate,
+                    EndDate = g.EndDate,
+                    AcceptTask = g.AcceptTask,
+                    CommentObservation = g.CommentObservation,
+                    Completed = g.Completed,
+                    TaskStatus = g.TaskStatus,
+                    ModifiedBy = g.ModifiedBy,
+                    ModifiedDate = g.ModifiedDate,
+
+                    SystemTypeId = g.MenusetupTab.MainMenu.ModuleSetup.SystemTypeTabId,
+                    SystemType = g.MenusetupTab.MainMenu.ModuleSetup.SystemType,
+
+                    ModuleSetup = g.MenusetupTab.MainMenu.ModuleSetup.Description,
+                    ModuleSetupId = g.MenusetupTab.MainMenu.ModuleSetupId,
+
+                    MainMenuId = g.MenusetupTab.MainMenuId,
+                    MainMenu = g.MenusetupTab.MainMenu.Description,
+
+                    MenuId = g.MenusetupTab.Id,
+                    MenuName = g.MenusetupTab.MenuName,
+                })
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            AssignedTasksList = [];
+        }
+        return AssignedTasksList;
+    }
+    public async Task<ResponseVM?> SaveUpdatedTaskByUserIdAsync(
+        int? staffId, TasksAssignedToStaffVM taskDetails)
+    {
+        try
+        {
+            var dbTask = await _context.TaskAssignTab.FirstOrDefaultAsync(
+                i => i.StaffTabId == staffId &&
+                i.TaskReferenceNumber == taskDetails.TaskReferenceNumber);
+            dbTask.AcceptTask = taskDetails.AcceptTask;
+            dbTask.CommentObservation = taskDetails.CommentObservation ?? "";
+            if (taskDetails.Completed)
+            {
+                dbTask.Completed = taskDetails.Completed;
+            }
+
+            _context.TaskAssignTab.Update(dbTask);
+            int success = await _context.SaveChangesAsync();
+
+            return new ResponseVM
+            {
+                Status = success > 0 ? "Success" : "Failed",
+                StatusDescription = success > 0 ? "Task update successful" : "Task update failed"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ResponseVM
+            {
+                Status = "Error",
+                StatusDescription = $"Task not updated: {ex.Message}"
+            };
+        }
     }
 }

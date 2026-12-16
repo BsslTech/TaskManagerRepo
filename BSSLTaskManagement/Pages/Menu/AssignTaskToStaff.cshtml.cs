@@ -39,16 +39,14 @@ public class AssignTaskToStaffModel(
     // ─── PAGE LOAD ───────────────────────────────────────────
 
     public async Task OnGetAsync()
-    {
-        var user = await _userManager.GetUserAsync(User);
-        var now = DateTime.Now;
-        Console.WriteLine($"xxxxxxxxxxxxx user ID: {user.UserID}");
-
-        TaskDetails = new TaskDetailsVM
-        {
-            AssignedBy = user?.Email ?? "",
-            AssignedDate = now,
-            TaskReferenceNumber = $"TASK/{now:yyyyMMdd}/{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}"
+	{
+		var user = await _userManager.GetUserAsync(User);
+		var now = DateTime.Now;
+		TaskDetails = new TaskDetailsVM
+		{
+			AssignedBy = user?.Email ?? "",
+			AssignedDate = now,
+			TaskReferenceNumber = $"TASK/{now:yyyyMMdd}/{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}"
         };
 
         await LoadSystemTypesAsync();

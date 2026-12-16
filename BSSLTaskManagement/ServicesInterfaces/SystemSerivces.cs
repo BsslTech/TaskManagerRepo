@@ -75,14 +75,14 @@ namespace BSSLTaskManagement.ServicesInterfaces
                         SystemId = i.Id,
                         Code = i.SystemType,
                         SystemCode = i.SystemType,
-                        SystemDescription =  i.Description,
+                        SystemDescription = i.Description,
                         HelperFileName = i.SystemTypeFileName,
                         HelperFile = null,
                     }).ToListAsync();
             }
             catch (Exception ex)
             {
-                _=ex;
+                _ = ex;
                 systemTypes = [];
             }
             return systemTypes;
@@ -223,7 +223,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
             List<ModuleDetailsVM> moduleList = [];
             try
             {
-                moduleList = await _context.ModuleSetup.AsNoTracking().Where(i=>i.SystemTypeTabId == systemId)
+                moduleList = await _context.ModuleSetup.AsNoTracking().Where(i => i.SystemTypeTabId == systemId)
                     .Select(i => new ModuleDetailsVM
                     {
                         SystemId = i.SystemTypeTabId,
@@ -236,7 +236,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                         HelperFileName = i.ModuleFileName,
                         HelperFile = null,
                         YouTubeHash = i.VideoUrl
-                    }).OrderBy(i=>i.ModuleCode).ToListAsync();
+                    }).OrderBy(i => i.ModuleCode).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -249,7 +249,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
         public async Task<ResponseVM> SaveModuleSetupAsync(ModuleSetupVM module)
         {
             var type = new SystemTypeVM();
-            if (module.SystemId ==  null)
+            if (module.SystemId == null)
                 return new ResponseVM
                 {
                     Status = "Error",
@@ -258,8 +258,8 @@ namespace BSSLTaskManagement.ServicesInterfaces
             var systemTypes = await GetSystemTypesAsync();
             if (systemTypes.Count > 0)
             {
-                type =  systemTypes.FirstOrDefault(k=>k.SystemId == module.SystemId);
-                if(type ==  null)
+                type = systemTypes.FirstOrDefault(k => k.SystemId == module.SystemId);
+                if (type == null)
                     return new ResponseVM
                     {
                         Status = "Error",
@@ -288,7 +288,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                 if (!Directory.Exists(folderPath))
                     Directory.CreateDirectory(folderPath);
 
-                var dbModules = await _context.ModuleSetup.Where(x=>x.SystemTypeTabId == module.SystemId).ToListAsync();
+                var dbModules = await _context.ModuleSetup.Where(x => x.SystemTypeTabId == module.SystemId).ToListAsync();
 
                 var dbDict = dbModules
                     .ToDictionary(x => x.ModuleCode, StringComparer.OrdinalIgnoreCase);
@@ -337,7 +337,7 @@ namespace BSSLTaskManagement.ServicesInterfaces
                             existing.ModuleFileName = newFileName;
                             existing.FolderPath = newFilePath;
                         }
-                        existing.SystemTypeTabId =(int)module.SystemId;
+                        existing.SystemTypeTabId = (int)module.SystemId;
                         existing.SystemType = type.SystemCode;
                         existing.ModuleCode = item.ModuleCode;
                         existing.Description = item.ModuleDescription;
@@ -437,15 +437,15 @@ namespace BSSLTaskManagement.ServicesInterfaces
                 dbModule.Code = menu.Code;
                 dbModule.Desc = menu.Description;
 
-                if(menu.Id == null)
-                _context.SystemMenuTab.Add(dbModule);
+                if (menu.Id == null)
+                    _context.SystemMenuTab.Add(dbModule);
                 else
-                _context.SystemMenuTab.Update(dbModule);
-                int succeeded =   await _context.SaveChangesAsync();
+                    _context.SystemMenuTab.Update(dbModule);
+                int succeeded = await _context.SaveChangesAsync();
 
                 return new ResponseVM
                 {
-                    Status = succeeded > 0 ?"Success" : "Failed",
+                    Status = succeeded > 0 ? "Success" : "Failed",
                     StatusDescription = succeeded > 0 ? "System menu successfully saved" : "System menu not successfully saved"
                 };
             }
@@ -816,10 +816,10 @@ namespace BSSLTaskManagement.ServicesInterfaces
             };
 
             if (systemDropdownSubMenu == null || systemDropdownSubMenu.Count == 0)
-			{
+            {
                 response.StatusDescription = "There are no dropdown records to save.";
                 return response;
-			}
+            }
 
             var dropdownsToSave = systemDropdownSubMenu.Where(s => !string.IsNullOrWhiteSpace(s.Code)
             && !string.IsNullOrWhiteSpace(s.SystemDescription)).ToList();
@@ -830,18 +830,18 @@ namespace BSSLTaskManagement.ServicesInterfaces
             }
 
             // Check for duplicate codes within the submitted records.
-			var duplicateCodes = systemDropdownSubMenu
-				.Where(x => !string.IsNullOrWhiteSpace(x.Code))
-				.GroupBy(x => x.Code.Trim(), StringComparer.OrdinalIgnoreCase)
-				.Where(g => g.Count() > 1)
-				.Select(g => g.Key)
-				.ToList();
+            var duplicateCodes = systemDropdownSubMenu
+                .Where(x => !string.IsNullOrWhiteSpace(x.Code))
+                .GroupBy(x => x.Code.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key)
+                .ToList();
 
             if (duplicateCodes.Count > 0)
             {
                 response.StatusDescription = $"Duplicate dropdown code(s): {string.Join(", ", duplicateCodes)}";
                 return response;
-			}
+            }
 
             try
             {

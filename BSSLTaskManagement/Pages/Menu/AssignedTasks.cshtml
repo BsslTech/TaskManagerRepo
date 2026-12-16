@@ -1,0 +1,273 @@
+@page
+@model BSSLTaskManagement.Pages.Menu.AssignedTasksModel
+
+@{
+    ViewData["Title"] = "Assigned Tasks";
+}
+
+<form id="assignedTaskForm2" method="post" asp-antiforgery="true">
+    @Html.AntiForgeryToken()
+    <main class="app-main">
+        <input id="status" type="hidden" />
+        <input id="" type="hidden" />
+        <!--begin::App Content Header-->
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Assigned Tasks</h3>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Assigned Tasks</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- Add/Edit Card -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div id="assignedTasksTableContainer">
+                                    <table
+                                    style="width:100%"
+                                    class="table table-bordered display nowrap table-striped"
+                                    id="assignedTasksTableTab">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Action</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Task Reference Number</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">System Type</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Task</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Accepted</th>
+                                                <th style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">Status</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody
+                                        id="assignedTasksTableBody">
+                                            @for (int i=0;i<Model.AssignedTasks.Count;i++){
+                                                <tr>
+                                                    <input type="hidden"
+                                                        name="TaskReferenceNumber"
+                                                        value="@Model.AssignedTasks[i].TaskReferenceNumber" />
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
+                                                        <button type="button"
+                                                                onclick="OpenTaskModal('@Model.AssignedTasks[i].TaskReferenceNumber')"
+                                                                class="btn btn-primary btn-sm viewAssignedTaskBtn">
+                                                            View
+                                                        </button>
+                                                    </td>
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">@Model.AssignedTasks[i].TaskReferenceNumber</td>
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">@Model.AssignedTasks[i].SystemType</td>
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
+                                                        <textarea name="taskDescription" rows="2"
+                                                            style="width:100%;background-color:#f9f9f9;color:#333;border-style:none;margin:-5.5px;"
+                                                            >@Model.AssignedTasks[i].TaskDescription
+                                                        </textarea>
+                                                    </td>
+                                                    <td style="text-align:center;border:1px solid lightgrey;text-transform:none;">
+                                                        @(Model.AssignedTasks[i].AcceptTask ? "ACCEPTED" : "NEW")
+                                                    </td>
+                                                    <td style="text-align:center;padding:10px;border:1px solid lightgrey;text-transform:none;">
+                                                        @(Model.AssignedTasks[i].TaskStatus
+                                                            ? "Completed"
+                                                            : Model.AssignedTasks[i].AcceptTask
+                                                                ? "On-Going"
+                                                                : "New")
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+
+                                    <!-- Buttons -->
+                                    @* <div class="mt-3 mb-3">
+                                        <button type="button" class="btn btn-success text-light"
+                                            id="submitBtn"
+                                            onclick="UpdateTask2(this)">Submit</button>
+                                        <button type="button"
+                                        id=""
+                                        class="btn btn-primary">Add New Row</button>
+                                        <a href="" class="btn btn-danger">Cancel</a>
+                                    </div> *@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</form>
+
+@* <-- modal --> *@
+<div class="modal" id="assignedTasksModal" tabindex="-1"
+    @* style="display: initial !important" *@
+    aria-labelledby="assignedTasksModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="assignedTasksModalLabel">
+                    Task Details
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="assignedTaskForm" method="post" asp-antiforgery="true">
+                    @Html.AntiForgeryToken()
+
+                    <main class="app-main">
+                        <div class="card card-primary card-outline">
+                            <!--begin::Header-->
+                            <div class="app-content">
+                                <!--begin::Container-->
+                                <div class="container-fluid">
+                                    <!--end::Header-->
+                                    <!--begin::Form-->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <!--begin::Body-->
+                                            <div class="card-body">
+                                                <!--end::Header-->
+
+                                                <div id="formSection">
+                                                    @* <div class="mt-3 mb-2">
+                                                        <button type="button" class="btn btn-success text-light" id="saveBtn-top">Save</button>
+                                                        <button type="button" class="btn btn-warning" id="refreshBtn-top">Refresh</button>
+                                                        <button type="button" class="btn btn-primary" id="viewListBtn-top">View List</button>
+                                                    </div> *@
+
+                                                    <div class="row border-primary">
+                                                        <div class="col-sm-6">
+                                                            <label for="taskReferenceNumber" class="form-label">Task Reference Number</label>
+                                                            <input type="text" id="taskReferenceNumber" class="form-control border-primary"
+                                                                name="AssignedTask.TaskReferenceNumber" readonly>
+                                                        </div>
+
+                                                        <div class="col-sm-6">
+                                                            <label for="systemType" class="form-label">System Type Name</label>
+                                                            <input type="text" class="form-control border-primary" id="systemType"
+                                                                readonly />
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row row2">
+                                                        <div class="col-sm-4">
+                                                            <label for="moduleSetup" class="form-label">Module Name</label>
+                                                            <input type="text" class="form-control border-primary" id="moduleSetup"
+                                                                readonly />
+                                                        </div>
+
+                                                        <div class="col-sm-4">
+                                                            <label for="mainMenu" class="form-label">Main Menu Name</label>
+                                                            <input type="text" id="mainMenu" class="form-control border-primary"
+                                                                readonly />
+                                                        </div>
+
+                                                        <div class="col-sm-4">
+                                                            <label for="menuName" class="form-label">Menu Name</label>
+                                                            <input type="text" id="menuName" class="form-control border-primary"
+                                                                readonly />
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row row2">
+                                                        <div class="col-sm-12">
+                                                            <label for="taskDescription" class="form-label">Task</label>
+                                                            <textarea id="taskDescription" name="AssignedTask.TaskDescription"
+                                                                        readonly
+                                                                        rows="3" class="form-control"></textarea>
+                                                        </div>
+                                                    </div>
+                                                
+                                                    <div class="row row2">
+                                                        <div class="col-sm-3">
+                                                            <label for="startDate" class="col-auto col-form-label">Start Date</label>
+                                                            <input type="date"
+                                                                id="startDate" readonly
+                                                                class="form-control border-primary"
+                                                                style="color-scheme: light;" />
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <label for="endDate" class="col-auto col-form-label">End Date</label>
+                                                            <input type="date"
+                                                                id="endDate" readonly
+                                                                class="form-control border-primary"
+                                                                style="color-scheme: light;" />
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <label for="acceptTask" class="col-auto col-form-label">Accept Task</label>
+                                                            <select class="form-control form-select border-primary"
+                                                                    name="AssignedTask.AcceptTask" id="acceptTask" required>
+                                                                <option value="">--Select--</option>
+                                                                <option value="false">NO</option>
+                                                                <option value="true">YES</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <label for="completed" class="col-auto col-form-label">Completed</label>
+                                                            <select class="form-control form-select border-primary"
+                                                                    id="completed" name="AssignedTask.Completed">
+                                                                <option value="">--select--</option>
+                                                                <option value="on-going">On-Going</option>
+                                                                <option value="completed">Completed</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                
+                                                    <div class="row row2">
+                                                        <div class="col-sm-12">
+                                                            <label for="commentObservation" class="form-label">Comment</label>
+                                                            <textarea id="commentObservation" name="AssignedTask.CommentObservation"
+                                                                        rows="3" class="form-control"></textarea>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- footer BUTTONS -->
+                                                    <div class="mt-3" style="margin-bottom:2%">
+                                                        <button type="button" class="btn btn-success text-light"
+                                                            id="submitBtn" onclick="UpdateTask()">Submit</button>
+                                                        @* <button type="button" class="btn btn-warning" id="refreshBtn-bottom">Refresh</button> *@
+                                                    </div>
+                                                </div>
+                                            
+
+                                            </div>
+                                            <!-- END FORM SECTION -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script id="assignedTasksData" type="application/json">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AssignedTasks))
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/AssignedTasks.js" asp-append-version="true"></script>
+}

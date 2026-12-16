@@ -701,8 +701,8 @@ function FilterSystemMenus() {
 
     let hasResults = false;
     // let serialNumber = 1;
-    console.log("menuItems:")
-    console.table(menuItems)
+    // console.log("menuItems:")
+    // console.table(menuItems)
 
     menuItems.forEach(item => {
         const menuCode = item.cells[1].textContent.toLowerCase();
@@ -821,8 +821,8 @@ function FilterSubSystemMenus() {
 
     let hasResults = false;
     // let serialNumber = 1;
-    console.log("subMenuItems:")
-    console.table(subMenuItems)
+    // console.log("subMenuItems:")
+    // console.table(subMenuItems)
 
     subMenuItems.forEach(item => {
         const menuCode = item.cells[1].textContent.toLowerCase();
