@@ -1,5 +1,4 @@
 async function OpenTaskModal(taskReferenceNumber) {
-	console.log("AssignedTasks.js loaded");
 
     $(".loadingDiv-parent").fadeIn("fast");
 
@@ -182,6 +181,18 @@ async function UpdateTask() {
 
 $(document).ready(function () {
 
+    if ($('#assignedTasksTableTab').length) {
+        systemSubMenuTable = $('#assignedTasksTableTab').DataTable({
+            responsive: true,
+            ordering: false,
+            pageLength: 10,
+            order: [],
+            columnDefs: [
+                { orderable: false, targets: 0 }
+            ]
+        });
+    }
+
     const assignedTasks = JSON.parse(
         document.getElementById('assignedTasksData').textContent
     );
@@ -200,5 +211,4 @@ $(document).ready(function () {
             // select.disabled = false;
         }
     });
-
 });
