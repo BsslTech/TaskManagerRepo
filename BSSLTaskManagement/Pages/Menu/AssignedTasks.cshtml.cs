@@ -24,16 +24,6 @@ public class AssignedTasksModel(ISystemSerivces systemServices, IAssignTaskServi
 	{
 		var user = await _userManager.GetUserAsync(User);
 		AssignedTasks = await _taskServices.GetTasksAssignedToStaffByIdAsync(user.UserID);
-		Console.WriteLine("---------start-------------");
-		foreach (var task in AssignedTasks)
-		{
-			foreach (var property in task.GetType().GetProperties())
-			{
-				Console.WriteLine($"{property.Name}: {property.GetValue(task)}");
-			}
-
-			Console.WriteLine("---------end-------------");
-		}
 	}
 	public async Task<IActionResult> OnGetAsync()
 	{
@@ -42,21 +32,11 @@ public class AssignedTasksModel(ISystemSerivces systemServices, IAssignTaskServi
 	}
 	public async Task<IActionResult> OnPostUpdateTaskStatusAsync()
 	{
-		Console.WriteLine("entring method");
 		try
 		{
-			Console.WriteLine("in try block");
 			var user = await _userManager.GetUserAsync(User);
 			UpdateResponse = await _taskServices.SaveUpdatedTaskByUserIdAsync(
 				user.UserID, AssignedTask);
-
-			Console.WriteLine("---------post start-------------");
-			foreach (var property in AssignedTask.GetType().GetProperties())
-			{
-				Console.WriteLine($"{property.Name}: {property.GetValue(AssignedTask)}");
-			}
-
-			Console.WriteLine("---------post end-------------");
 
 			return new JsonResult(new
 			{
