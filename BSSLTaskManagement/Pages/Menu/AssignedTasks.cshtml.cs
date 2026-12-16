@@ -24,6 +24,8 @@ public class AssignedTasksModel(ISystemSerivces systemServices, IAssignTaskServi
 	{
 		var user = await _userManager.GetUserAsync(User);
 		AssignedTasks = await _taskServices.GetTasksAssignedToStaffByIdAsync(user.UserID);
+		AssignedTasks = AssignedTasks.OrderBy(task => task.AcceptTask)
+						.ThenBy(task => task.Completed).ToList();
 	}
 	public async Task<IActionResult> OnGetAsync()
 	{
